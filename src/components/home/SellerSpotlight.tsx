@@ -2,62 +2,68 @@ import { Link } from "react-router-dom";
 import { Star, MapPin, CheckCircle, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 const sellers = [
   {
     id: 1,
-    name: "Artisan Goods Co.",
+    name: "Kigoma Crafts",
     avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop",
     cover: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600&h=200&fit=crop",
-    location: "Portland, OR",
+    location: "Dar es Salaam",
     rating: 4.9,
     reviews: 1234,
     verified: true,
     products: 156,
-    category: "Handmade Crafts",
+    category: "Ufundi wa Mikono",
+    categoryEn: "Handmade Crafts",
   },
   {
     id: 2,
-    name: "EcoHome Living",
+    name: "Arusha Home Living",
     avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop",
     cover: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&h=200&fit=crop",
-    location: "Austin, TX",
+    location: "Arusha",
     rating: 4.8,
     reviews: 892,
     verified: true,
     products: 89,
-    category: "Sustainable Living",
+    category: "Maisha Endelevu",
+    categoryEn: "Sustainable Living",
   },
   {
     id: 3,
-    name: "TechVault Pro",
+    name: "TechHub Dar",
     avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop",
     cover: "https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=600&h=200&fit=crop",
-    location: "San Francisco, CA",
+    location: "Dar es Salaam",
     rating: 4.7,
     reviews: 2156,
     verified: true,
     products: 234,
-    category: "Electronics",
+    category: "Vifaa vya Kielektroniki",
+    categoryEn: "Electronics",
   },
 ];
 
 export const SellerSpotlight = () => {
+  const { t, language } = useLanguage();
+
   return (
     <section className="py-16 lg:py-24">
       <div className="container mx-auto px-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-12">
           <div>
             <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-2">
-              Top Sellers
+              {t.sellers.title}
             </h2>
             <p className="text-muted-foreground">
-              Discover verified sellers trusted by thousands of buyers
+              {t.sellers.subtitle}
             </p>
           </div>
           <Button variant="outline" className="group" asChild>
             <Link to="/sellers">
-              All Sellers
+              {t.sellers.viewAll}
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </Button>
@@ -110,7 +116,7 @@ export const SellerSpotlight = () => {
                       </div>
                     </div>
                     <Badge variant="secondary" className="shrink-0">
-                      {seller.category}
+                      {language === 'sw' ? seller.category : seller.categoryEn}
                     </Badge>
                   </div>
 
@@ -121,7 +127,7 @@ export const SellerSpotlight = () => {
                       <span className="text-sm text-muted-foreground">({seller.reviews.toLocaleString()})</span>
                     </div>
                     <span className="text-sm text-muted-foreground">
-                      {seller.products} products
+                      {seller.products} {t.sellers.products}
                     </span>
                   </div>
                 </div>

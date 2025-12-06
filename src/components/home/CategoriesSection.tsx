@@ -1,27 +1,30 @@
 import { Link } from "react-router-dom";
 import { Shirt, Home, Smartphone, Dumbbell, Sparkles, Leaf, Gift, Palette } from "lucide-react";
-
-const categories = [
-  { name: "Fashion", icon: Shirt, color: "bg-pink-500/10 text-pink-600", count: "12.5K+" },
-  { name: "Home & Living", icon: Home, color: "bg-amber-500/10 text-amber-600", count: "8.2K+" },
-  { name: "Electronics", icon: Smartphone, color: "bg-blue-500/10 text-blue-600", count: "5.4K+" },
-  { name: "Sports", icon: Dumbbell, color: "bg-green-500/10 text-green-600", count: "3.8K+" },
-  { name: "Beauty", icon: Sparkles, color: "bg-purple-500/10 text-purple-600", count: "6.1K+" },
-  { name: "Organic", icon: Leaf, color: "bg-emerald-500/10 text-emerald-600", count: "2.9K+" },
-  { name: "Gifts", icon: Gift, color: "bg-red-500/10 text-red-600", count: "4.7K+" },
-  { name: "Art & Crafts", icon: Palette, color: "bg-indigo-500/10 text-indigo-600", count: "3.2K+" },
-];
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export const CategoriesSection = () => {
+  const { t, language } = useLanguage();
+
+  const categories = [
+    { name: language === 'sw' ? "Mitindo" : "Fashion", icon: Shirt, color: "bg-pink-500/10 text-pink-600", count: "12.5K+" },
+    { name: language === 'sw' ? "Nyumba & Maisha" : "Home & Living", icon: Home, color: "bg-amber-500/10 text-amber-600", count: "8.2K+" },
+    { name: language === 'sw' ? "Vifaa vya Kielektroniki" : "Electronics", icon: Smartphone, color: "bg-blue-500/10 text-blue-600", count: "5.4K+" },
+    { name: language === 'sw' ? "Michezo" : "Sports", icon: Dumbbell, color: "bg-green-500/10 text-green-600", count: "3.8K+" },
+    { name: language === 'sw' ? "Urembo" : "Beauty", icon: Sparkles, color: "bg-purple-500/10 text-purple-600", count: "6.1K+" },
+    { name: language === 'sw' ? "Mazao Asilia" : "Organic", icon: Leaf, color: "bg-emerald-500/10 text-emerald-600", count: "2.9K+" },
+    { name: language === 'sw' ? "Zawadi" : "Gifts", icon: Gift, color: "bg-red-500/10 text-red-600", count: "4.7K+" },
+    { name: language === 'sw' ? "Sanaa & Ufundi" : "Art & Crafts", icon: Palette, color: "bg-indigo-500/10 text-indigo-600", count: "3.2K+" },
+  ];
+
   return (
     <section className="py-16 lg:py-24">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
           <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-4">
-            Shop by Category
+            {t.categories.title}
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Explore our diverse marketplace with products ranging from handmade crafts to premium electronics.
+            {t.categories.subtitle}
           </p>
         </div>
 
@@ -42,7 +45,7 @@ export const CategoriesSection = () => {
                   {category.name}
                 </h3>
                 <p className="text-sm text-muted-foreground">
-                  {category.count} products
+                  {category.count} {language === 'sw' ? 'bidhaa' : 'products'}
                 </p>
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/0 to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity" />
               </Link>

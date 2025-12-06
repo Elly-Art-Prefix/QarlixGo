@@ -1,8 +1,11 @@
 import { ArrowRight, ShieldCheck, Truck, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export const HeroSection = () => {
+  const { t } = useLanguage();
+
   return (
     <section className="relative hero-gradient overflow-hidden">
       {/* Background Pattern */}
@@ -20,26 +23,25 @@ export const HeroSection = () => {
       <div className="container mx-auto px-4 py-20 lg:py-32 relative">
         <div className="max-w-4xl mx-auto text-center">
           <Badge variant="outline" className="mb-6 border-primary-foreground/20 text-primary-foreground/80 bg-primary-foreground/5 backdrop-blur-sm animate-fade-up">
-            🎉 Over 10,000 trusted sellers
+            🇹🇿 {t.hero.badge}
           </Badge>
           
           <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold text-primary-foreground mb-6 leading-tight animate-fade-up stagger-1">
-            Discover Amazing Products from{" "}
-            <span className="text-gradient">Trusted Sellers</span>
+            {t.hero.title}{" "}
+            <span className="text-gradient">{t.hero.titleHighlight}</span>
           </h1>
           
           <p className="text-lg sm:text-xl text-primary-foreground/70 mb-8 max-w-2xl mx-auto animate-fade-up stagger-2">
-            Shop millions of products from independent sellers, small businesses, and top brands. 
-            Quality guaranteed, delivered to your door.
+            {t.hero.subtitle}
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12 animate-fade-up stagger-3">
             <Button variant="hero" size="xl" className="group">
-              Start Shopping
+              {t.hero.shopNow}
               <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
             </Button>
             <Button variant="hero-outline" size="xl">
-              Become a Seller
+              {t.hero.becomeSeller}
             </Button>
           </div>
 
@@ -47,15 +49,15 @@ export const HeroSection = () => {
           <div className="flex flex-wrap justify-center gap-6 lg:gap-10 animate-fade-up stagger-4">
             <div className="flex items-center gap-2 text-primary-foreground/60">
               <ShieldCheck className="h-5 w-5 text-marketplace-teal" />
-              <span className="text-sm">Buyer Protection</span>
+              <span className="text-sm">Ulinzi wa Mnunuzi</span>
             </div>
             <div className="flex items-center gap-2 text-primary-foreground/60">
               <Truck className="h-5 w-5 text-marketplace-teal" />
-              <span className="text-sm">Fast Delivery</span>
+              <span className="text-sm">Usafirishaji wa Haraka</span>
             </div>
             <div className="flex items-center gap-2 text-primary-foreground/60">
               <RefreshCw className="h-5 w-5 text-marketplace-teal" />
-              <span className="text-sm">Easy Returns</span>
+              <span className="text-sm">Urudishaji Rahisi</span>
             </div>
           </div>
         </div>
