@@ -1,0 +1,108 @@
+export const authTranslations = {
+  en: {
+    login: {
+      title: "Welcome Back",
+      subtitle: "Sign in to your account to continue",
+      email: "Email",
+      password: "Password",
+      emailPlaceholder: "Enter your email",
+      passwordPlaceholder: "Enter your password",
+      signIn: "Sign In",
+      forgotPassword: "Forgot password?",
+      noAccount: "Don't have an account?",
+      signUp: "Sign up",
+      signingIn: "Signing in...",
+    },
+    signup: {
+      title: "Create an Account",
+      subtitle: "Join Tanzania's premier marketplace",
+      fullName: "Full Name",
+      fullNamePlaceholder: "Enter your full name",
+      email: "Email",
+      emailPlaceholder: "Enter your email",
+      password: "Password",
+      passwordPlaceholder: "Create a password",
+      confirmPassword: "Confirm Password",
+      confirmPasswordPlaceholder: "Confirm your password",
+      accountType: "Account Type",
+      buyer: "Buyer",
+      buyerDesc: "Browse and purchase products",
+      seller: "Seller",
+      sellerDesc: "Sell your products to customers",
+      signUp: "Create Account",
+      hasAccount: "Already have an account?",
+      signIn: "Sign in",
+      signingUp: "Creating account...",
+      passwordMismatch: "Passwords do not match",
+      passwordTooShort: "Password must be at least 8 characters",
+    },
+    errors: {
+      invalidEmail: "Please enter a valid email address",
+      invalidPassword: "Password is required",
+      userExists: "An account with this email already exists",
+      invalidCredentials: "Invalid email or password",
+      genericError: "Something went wrong. Please try again.",
+    },
+    success: {
+      accountCreated: "Account created successfully!",
+      loggedIn: "Welcome back!",
+    },
+  },
+  sw: {
+    login: {
+      title: "Karibu Tena",
+      subtitle: "Ingia kwenye akaunti yako kuendelea",
+      email: "Barua Pepe",
+      password: "Nenosiri",
+      emailPlaceholder: "Weka barua pepe yako",
+      passwordPlaceholder: "Weka nenosiri lako",
+      signIn: "Ingia",
+      forgotPassword: "Umesahau nenosiri?",
+      noAccount: "Huna akaunti?",
+      signUp: "Jisajili",
+      signingIn: "Inaingia...",
+    },
+    signup: {
+      title: "Fungua Akaunti",
+      subtitle: "Jiunge na soko kuu la Tanzania",
+      fullName: "Jina Kamili",
+      fullNamePlaceholder: "Weka jina lako kamili",
+      email: "Barua Pepe",
+      emailPlaceholder: "Weka barua pepe yako",
+      password: "Nenosiri",
+      passwordPlaceholder: "Tengeneza nenosiri",
+      confirmPassword: "Thibitisha Nenosiri",
+      confirmPasswordPlaceholder: "Thibitisha nenosiri lako",
+      accountType: "Aina ya Akaunti",
+      buyer: "Mnunuzi",
+      buyerDesc: "Vinjari na nunua bidhaa",
+      seller: "Muuzaji",
+      sellerDesc: "Uza bidhaa zako kwa wateja",
+      signUp: "Fungua Akaunti",
+      hasAccount: "Tayari una akaunti?",
+      signIn: "Ingia",
+      signingUp: "Inafungua akaunti...",
+      passwordMismatch: "Manenosiri hayafanani",
+      passwordTooShort: "Nenosiri lazima liwe na angalau herufi 8",
+    },
+    errors: {
+      invalidEmail: "Tafadhali weka anwani sahihi ya barua pepe",
+      invalidPassword: "Nenosiri linahitajika",
+      userExists: "Akaunti yenye barua pepe hii tayari ipo",
+      invalidCredentials: "Barua pepe au nenosiri si sahihi",
+      genericError: "Kuna tatizo. Tafadhali jaribu tena.",
+    },
+    success: {
+      accountCreated: "Akaunti imetengenezwa!",
+      loggedIn: "Karibu tena!",
+    },
+  },
+} as const;
+
+type DeepStringify<T> = T extends string
+  ? string
+  : T extends object
+  ? { [K in keyof T]: DeepStringify<T[K]> }
+  : T;
+
+export type AuthTranslationKeys = DeepStringify<typeof authTranslations.en>;
