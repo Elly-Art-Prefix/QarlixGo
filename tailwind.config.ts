@@ -64,9 +64,9 @@ export default {
         marketplace: {
           navy: "hsl(var(--marketplace-navy))",
           slate: "hsl(var(--marketplace-slate))",
-          coral: "hsl(var(--marketplace-coral))",
-          "coral-light": "hsl(var(--marketplace-coral-light))",
-          amber: "hsl(var(--marketplace-amber))",
+          primary: "hsl(var(--marketplace-primary))",
+          "primary-light": "hsl(var(--marketplace-primary-light))",
+          cyber: "hsl(var(--marketplace-cyber))",
           teal: "hsl(var(--marketplace-teal))",
           success: "hsl(var(--marketplace-success))",
           warning: "hsl(var(--marketplace-warning))",

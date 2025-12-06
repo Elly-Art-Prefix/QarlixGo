@@ -106,7 +106,7 @@ export const Footer = () => {
       <div className="border-t border-primary-foreground/10">
         <div className="container mx-auto px-4 py-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-primary-foreground/50">
-            <p>© 2024 SokoTZ. {t.footer.copyright}</p>
+            <p>© 2025 SokoTZ. All Rights Reserved | <a href="https://apx-tech.com" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">APX-Tech Links</a></p>
             <div className="flex gap-6">
               <Link to="/privacy" className="hover:text-primary-foreground transition-colors">{t.footer.privacy}</Link>
               <Link to="/terms" className="hover:text-primary-foreground transition-colors">{t.footer.terms}</Link>
