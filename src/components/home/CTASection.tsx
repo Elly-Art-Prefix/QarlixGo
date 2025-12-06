@@ -1,14 +1,17 @@
 import { ArrowRight, Rocket, TrendingUp, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-
-const benefits = [
-  { icon: Rocket, text: "Launch your store in minutes" },
-  { icon: TrendingUp, text: "Reach millions of buyers" },
-  { icon: Shield, text: "Secure payments & payouts" },
-];
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export const CTASection = () => {
+  const { t } = useLanguage();
+
+  const benefits = [
+    { icon: Rocket, text: t.cta.features.setup },
+    { icon: TrendingUp, text: t.cta.features.noFees },
+    { icon: Shield, text: t.cta.features.support },
+  ];
+
   return (
     <section className="py-16 lg:py-24 bg-secondary/30">
       <div className="container mx-auto px-4">
@@ -27,11 +30,10 @@ export const CTASection = () => {
 
           <div className="relative max-w-3xl mx-auto text-center">
             <h2 className="font-display text-3xl lg:text-5xl font-bold text-primary-foreground mb-6">
-              Ready to Start Selling?
+              {t.cta.title}
             </h2>
             <p className="text-lg text-primary-foreground/70 mb-8 max-w-2xl mx-auto">
-              Join thousands of successful sellers on MarketHub. 
-              Set up your store, list your products, and start earning today.
+              {t.cta.subtitle}
             </p>
 
             <div className="flex flex-wrap justify-center gap-4 lg:gap-8 mb-10">
@@ -49,13 +51,13 @@ export const CTASection = () => {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button variant="hero" size="xl" className="group" asChild>
                 <Link to="/sell">
-                  Create Your Store
+                  {t.cta.startSelling}
                   <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
                 </Link>
               </Button>
               <Button variant="hero-outline" size="xl" asChild>
                 <Link to="/seller-guide">
-                  Learn More
+                  {t.cta.learnMore}
                 </Link>
               </Button>
             </div>

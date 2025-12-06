@@ -4,10 +4,13 @@ import { Search, ShoppingCart, User, Menu, X, Store, Heart } from "lucide-react"
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [cartCount] = useState(3);
+  const { t } = useLanguage();
 
   return (
     <nav className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/95 backdrop-blur-lg supports-[backdrop-filter]:bg-background/60">
@@ -19,7 +22,7 @@ export const Navbar = () => {
               <Store className="h-5 w-5 text-primary-foreground" />
             </div>
             <span className="font-display text-xl font-semibold text-foreground hidden sm:block">
-              MarketHub
+              SokoTZ
             </span>
           </Link>
 
@@ -29,7 +32,7 @@ export const Navbar = () => {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 type="search"
-                placeholder="Search products, sellers, categories..."
+                placeholder={t.nav.search}
                 className="w-full pl-10 pr-4 h-10 bg-secondary/50 border-0 focus-visible:ring-1 focus-visible:ring-primary"
               />
             </div>
@@ -38,18 +41,20 @@ export const Navbar = () => {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-1">
             <Button variant="ghost" size="sm" asChild>
-              <Link to="/categories">Categories</Link>
+              <Link to="/categories">{t.nav.categories}</Link>
             </Button>
             <Button variant="ghost" size="sm" asChild>
-              <Link to="/sellers">Sellers</Link>
+              <Link to="/sellers">{t.nav.sellers}</Link>
             </Button>
             <Button variant="ghost" size="sm" asChild>
-              <Link to="/deals">Deals</Link>
+              <Link to="/deals">{t.nav.deals}</Link>
             </Button>
           </div>
 
           {/* Actions */}
           <div className="flex items-center gap-2">
+            <LanguageSwitcher />
+            
             <Button variant="ghost" size="icon" className="hidden sm:flex">
               <Heart className="h-5 w-5" />
             </Button>
@@ -71,7 +76,7 @@ export const Navbar = () => {
             </Button>
 
             <Button variant="default" size="sm" className="hidden lg:flex" asChild>
-              <Link to="/sell">Start Selling</Link>
+              <Link to="/sell">{t.nav.sellWithUs}</Link>
             </Button>
 
             {/* Mobile Menu Button */}
@@ -92,7 +97,7 @@ export const Navbar = () => {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               type="search"
-              placeholder="Search products..."
+              placeholder={t.nav.search}
               className="w-full pl-10 pr-4 h-10 bg-secondary/50 border-0"
             />
           </div>
@@ -103,19 +108,19 @@ export const Navbar = () => {
           <div className="md:hidden border-t border-border py-4 animate-fade-in">
             <div className="flex flex-col gap-2">
               <Button variant="ghost" className="justify-start" asChild>
-                <Link to="/categories">Categories</Link>
+                <Link to="/categories">{t.nav.categories}</Link>
               </Button>
               <Button variant="ghost" className="justify-start" asChild>
-                <Link to="/sellers">Sellers</Link>
+                <Link to="/sellers">{t.nav.sellers}</Link>
               </Button>
               <Button variant="ghost" className="justify-start" asChild>
-                <Link to="/deals">Deals</Link>
+                <Link to="/deals">{t.nav.deals}</Link>
               </Button>
               <Button variant="ghost" className="justify-start" asChild>
-                <Link to="/account">My Account</Link>
+                <Link to="/account">{t.nav.login}</Link>
               </Button>
               <Button variant="default" className="mt-2" asChild>
-                <Link to="/sell">Start Selling</Link>
+                <Link to="/sell">{t.nav.sellWithUs}</Link>
               </Button>
             </div>
           </div>
