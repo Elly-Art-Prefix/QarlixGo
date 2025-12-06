@@ -1,1 +1,4 @@
 project_id = "dsbspwmncuzemstlqtwl"
+
+[functions.buyer-assistant]
+verify_jwt = false

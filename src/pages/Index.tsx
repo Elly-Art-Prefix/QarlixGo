@@ -6,6 +6,7 @@ import { FeaturedProducts } from "@/components/home/FeaturedProducts";
 import { SellerSpotlight } from "@/components/home/SellerSpotlight";
 import { StatsSection } from "@/components/home/StatsSection";
 import { CTASection } from "@/components/home/CTASection";
+import BuyerChatbot from "@/components/chat/BuyerChatbot";
 
 const Index = () => {
   return (
@@ -20,6 +21,7 @@ const Index = () => {
         <CTASection />
       </main>
       <Footer />
+      <BuyerChatbot />
     </div>
   );
 };

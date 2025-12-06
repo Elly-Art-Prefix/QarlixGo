@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
+import BuyerChatbot from '@/components/chat/BuyerChatbot';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -323,6 +324,7 @@ const Products = () => {
       </div>
 
       <Footer />
+      <BuyerChatbot />
     </div>
   );
 };
