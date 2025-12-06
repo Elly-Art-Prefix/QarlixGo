@@ -57,15 +57,29 @@ const AddProduct = () => {
     if (data) setCategories(data);
   };
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    if (!files) return;
+    if (!files || !seller?.id) return;
 
-    // For demo, using placeholder URLs
-    Array.from(files).forEach(file => {
-      const url = URL.createObjectURL(file);
-      setImages(prev => [...prev, url]);
-    });
+    for (const file of Array.from(files)) {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${seller.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+      
+      const { data, error } = await supabase.storage
+        .from('seller-assets')
+        .upload(fileName, file);
+
+      if (error) {
+        toast.error(language === 'sw' ? 'Imeshindikana kupakia picha' : 'Failed to upload image');
+        continue;
+      }
+
+      const { data: urlData } = supabase.storage
+        .from('seller-assets')
+        .getPublicUrl(fileName);
+
+      setImages(prev => [...prev, urlData.publicUrl]);
+    }
   };
 
   const removeImage = (index: number) => {
