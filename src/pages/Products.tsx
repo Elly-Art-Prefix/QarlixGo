@@ -278,7 +278,7 @@ const Products = () => {
                 {products.map((product) => (
                   <Link
                     key={product.id}
-                    to={`/product/${product.id}`}
+                    to={`/products/${product.id}`}
                     className="group bg-card rounded-xl border border-border overflow-hidden hover-lift"
                   >
                     <div className="relative aspect-square overflow-hidden bg-secondary/50">

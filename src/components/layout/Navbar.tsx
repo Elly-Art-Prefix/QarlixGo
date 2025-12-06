@@ -70,7 +70,7 @@ export const Navbar = () => {
               <Link to="/sellers">{t.nav.sellers}</Link>
             </Button>
             <Button variant="ghost" size="sm" asChild>
-              <Link to="/deals">{t.nav.deals}</Link>
+              <Link to="/products">{t.nav.deals}</Link>
             </Button>
           </div>
 

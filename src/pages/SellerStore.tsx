@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
+import BuyerChatbot from '@/components/chat/BuyerChatbot';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -249,6 +250,7 @@ const SellerStore = () => {
       </div>
 
       <Footer />
+      <BuyerChatbot />
     </div>
   );
 };

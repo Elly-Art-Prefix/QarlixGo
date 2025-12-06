@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
+import BuyerChatbot from '@/components/chat/BuyerChatbot';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -304,6 +305,7 @@ const ProductDetail = () => {
       </div>
 
       <Footer />
+      <BuyerChatbot />
     </div>
   );
 };

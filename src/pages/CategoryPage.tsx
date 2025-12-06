@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
+import BuyerChatbot from '@/components/chat/BuyerChatbot';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -140,7 +141,7 @@ const CategoryPage = () => {
             {products.map((product) => (
               <Link
                 key={product.id}
-                to={`/product/${product.id}`}
+                to={`/products/${product.id}`}
                 className="group bg-card rounded-xl border border-border overflow-hidden hover-lift"
               >
                 <div className="relative aspect-square overflow-hidden bg-secondary/50">
@@ -181,6 +182,7 @@ const CategoryPage = () => {
       </div>
 
       <Footer />
+      <BuyerChatbot />
     </div>
   );
 };
