@@ -8,6 +8,16 @@ import { AuthProvider } from "@/lib/auth/AuthContext";
 import Index from "./pages/Index";
 import Login from "./pages/auth/Login";
 import Signup from "./pages/auth/Signup";
+import Products from "./pages/Products";
+import ProductDetail from "./pages/ProductDetail";
+import Categories from "./pages/Categories";
+import CategoryPage from "./pages/CategoryPage";
+import BuyerDashboard from "./pages/BuyerDashboard";
+import SellerDashboard from "./pages/seller/SellerDashboard";
+import SellerSetup from "./pages/seller/SellerSetup";
+import SellerProducts from "./pages/seller/SellerProducts";
+import AddProduct from "./pages/seller/AddProduct";
+import SellerOrders from "./pages/seller/SellerOrders";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -24,7 +34,17 @@ const App = () => (
               <Route path="/" element={<Index />} />
               <Route path="/auth/login" element={<Login />} />
               <Route path="/auth/signup" element={<Signup />} />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+              <Route path="/products" element={<Products />} />
+              <Route path="/product/:id" element={<ProductDetail />} />
+              <Route path="/categories" element={<Categories />} />
+              <Route path="/category/:slug" element={<CategoryPage />} />
+              <Route path="/dashboard" element={<BuyerDashboard />} />
+              <Route path="/seller/setup" element={<SellerSetup />} />
+              <Route path="/seller" element={<SellerDashboard />}>
+                <Route path="products" element={<SellerProducts />} />
+                <Route path="products/new" element={<AddProduct />} />
+                <Route path="orders" element={<SellerOrders />} />
+              </Route>
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
