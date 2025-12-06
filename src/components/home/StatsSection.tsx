@@ -5,10 +5,10 @@ export const StatsSection = () => {
   const { t } = useLanguage();
 
   const stats = [
-    { label: t.stats.customers, value: "2.5M+", icon: Users },
-    { label: t.stats.sellers, value: "10K+", icon: Store },
-    { label: t.stats.products, value: "1M+", icon: Package },
-    { label: t.stats.transactions, value: "5M+", icon: MapPin },
+    { label: t.stats.customers, value: "0", icon: Users },
+    { label: t.stats.sellers, value: "0", icon: Store },
+    { label: t.stats.products, value: "0", icon: Package },
+    { label: t.stats.transactions, value: "0", icon: MapPin },
   ];
 
   return (

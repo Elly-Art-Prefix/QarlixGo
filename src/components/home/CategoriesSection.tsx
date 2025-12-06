@@ -6,14 +6,14 @@ export const CategoriesSection = () => {
   const { t, language } = useLanguage();
 
   const categories = [
-    { name: language === 'sw' ? "Mitindo" : "Fashion", icon: Shirt, color: "bg-pink-500/10 text-pink-600", count: "12.5K+" },
-    { name: language === 'sw' ? "Nyumba & Maisha" : "Home & Living", icon: Home, color: "bg-amber-500/10 text-amber-600", count: "8.2K+" },
-    { name: language === 'sw' ? "Vifaa vya Kielektroniki" : "Electronics", icon: Smartphone, color: "bg-blue-500/10 text-blue-600", count: "5.4K+" },
-    { name: language === 'sw' ? "Michezo" : "Sports", icon: Dumbbell, color: "bg-green-500/10 text-green-600", count: "3.8K+" },
-    { name: language === 'sw' ? "Urembo" : "Beauty", icon: Sparkles, color: "bg-purple-500/10 text-purple-600", count: "6.1K+" },
-    { name: language === 'sw' ? "Mazao Asilia" : "Organic", icon: Leaf, color: "bg-emerald-500/10 text-emerald-600", count: "2.9K+" },
-    { name: language === 'sw' ? "Zawadi" : "Gifts", icon: Gift, color: "bg-red-500/10 text-red-600", count: "4.7K+" },
-    { name: language === 'sw' ? "Sanaa & Ufundi" : "Art & Crafts", icon: Palette, color: "bg-indigo-500/10 text-indigo-600", count: "3.2K+" },
+    { name: language === 'sw' ? "Mitindo" : "Fashion", icon: Shirt, color: "bg-pink-500/10 text-pink-600", count: "0" },
+    { name: language === 'sw' ? "Nyumba & Maisha" : "Home & Living", icon: Home, color: "bg-amber-500/10 text-amber-600", count: "0" },
+    { name: language === 'sw' ? "Vifaa vya Kielektroniki" : "Electronics", icon: Smartphone, color: "bg-blue-500/10 text-blue-600", count: "0" },
+    { name: language === 'sw' ? "Michezo" : "Sports", icon: Dumbbell, color: "bg-green-500/10 text-green-600", count: "0" },
+    { name: language === 'sw' ? "Urembo" : "Beauty", icon: Sparkles, color: "bg-purple-500/10 text-purple-600", count: "0" },
+    { name: language === 'sw' ? "Mazao Asilia" : "Organic", icon: Leaf, color: "bg-emerald-500/10 text-emerald-600", count: "0" },
+    { name: language === 'sw' ? "Zawadi" : "Gifts", icon: Gift, color: "bg-red-500/10 text-red-600", count: "0" },
+    { name: language === 'sw' ? "Sanaa & Ufundi" : "Art & Crafts", icon: Palette, color: "bg-indigo-500/10 text-indigo-600", count: "0" },
   ];
 
   return (
