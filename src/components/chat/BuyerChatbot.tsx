@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect } from 'react';
-import { MessageCircle, X, Send, Loader2, ShoppingCart, Package, Search, Bot } from 'lucide-react';
+import { useState, useRef, useEffect, useCallback } from 'react';
+import { MessageCircle, X, Send, Loader2, ShoppingCart, Package, Search, Bot, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -7,6 +7,13 @@ import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+
+interface CartAction {
+  action: 'add_to_cart';
+  productId: string;
+  quantity: number;
+  productName: string;
+}
 
 interface Message {
   id: string;
@@ -26,6 +33,47 @@ const BuyerChatbot = () => {
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Parse cart action from AI response and handle it
+  const handleCartAction = useCallback((content: string): string => {
+    // Look for JSON action block in the response
+    const jsonMatch = content.match(/\{[\s\S]*?"action"\s*:\s*"add_to_cart"[\s\S]*?\}/);
+    
+    if (jsonMatch) {
+      try {
+        const action: CartAction = JSON.parse(jsonMatch[0]);
+        
+        if (action.action === 'add_to_cart' && action.productName) {
+          // Show success toast for cart action
+          toast.success(
+            language === 'sw' 
+              ? `${action.productName} (${action.quantity}) imeongezwa kwenye kikapu!`
+              : `${action.productName} (${action.quantity}) added to cart!`,
+            {
+              icon: <Check className="w-4 h-4" />,
+              duration: 3000,
+            }
+          );
+          
+          // Remove the JSON from the displayed message and add a friendly confirmation
+          const cleanedContent = content
+            .replace(jsonMatch[0], '')
+            .trim();
+          
+          const confirmationMsg = language === 'sw'
+            ? `✅ Nimeongeza ${action.productName} (${action.quantity}) kwenye kikapu chako!`
+            : `✅ Added ${action.productName} (${action.quantity}) to your cart!`;
+          
+          return cleanedContent ? `${cleanedContent}\n\n${confirmationMsg}` : confirmationMsg;
+        }
+      } catch (e) {
+        // JSON parse failed, return original content
+        console.log('Failed to parse cart action:', e);
+      }
+    }
+    
+    return content;
+  }, [language]);
 
   useEffect(() => {
     if (isOpen && messages.length === 0) {
@@ -163,6 +211,14 @@ const BuyerChatbot = () => {
         }
       }
 
+      // After streaming is complete, process cart actions in the final message
+      if (assistantContent) {
+        const processedContent = handleCartAction(assistantContent);
+        if (processedContent !== assistantContent) {
+          updateAssistant(processedContent);
+        }
+      }
+
     } catch (error) {
       console.error('Chat error:', error);
       if (assistantContent === '') {
@@ -188,7 +244,7 @@ const BuyerChatbot = () => {
 
   return (
     <>
-      {/* Chat Button */}
+      {/* Chat Button with Pulse Animation */}
       <button
         onClick={() => setIsOpen(true)}
         className={cn(
@@ -197,7 +253,10 @@ const BuyerChatbot = () => {
         )}
         aria-label="Open chat"
       >
-        <MessageCircle className="w-6 h-6" />
+        {/* Pulse rings */}
+        <span className="absolute w-full h-full rounded-full bg-primary animate-ping opacity-30" />
+        <span className="absolute w-full h-full rounded-full bg-primary animate-pulse opacity-20" style={{ animationDelay: '0.5s' }} />
+        <MessageCircle className="w-6 h-6 relative z-10" />
       </button>
 
       {/* Chat Window */}
