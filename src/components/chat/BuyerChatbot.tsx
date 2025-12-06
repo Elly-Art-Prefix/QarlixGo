@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { useAuth } from '@/lib/auth/AuthContext';
+import { useCart } from '@/lib/cart/CartContext';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -27,6 +28,7 @@ const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/buyer-assist
 const BuyerChatbot = () => {
   const { language } = useLanguage();
   const { user } = useAuth();
+  const { addItem } = useCart();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
@@ -44,6 +46,14 @@ const BuyerChatbot = () => {
         const action: CartAction = JSON.parse(jsonMatch[0]);
         
         if (action.action === 'add_to_cart' && action.productName) {
+          // Actually add to cart using CartContext
+          addItem({
+            productId: action.productId,
+            productName: action.productName,
+            price: 0, // Price will be fetched/updated when viewing cart
+            quantity: action.quantity,
+          });
+          
           // Show success toast for cart action
           toast.success(
             language === 'sw' 
@@ -73,7 +83,7 @@ const BuyerChatbot = () => {
     }
     
     return content;
-  }, [language]);
+  }, [language, addItem]);
 
   useEffect(() => {
     if (isOpen && messages.length === 0) {
