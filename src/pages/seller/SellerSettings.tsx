@@ -1,0 +1,392 @@
+import { useState, useEffect } from 'react';
+import { useOutletContext } from 'react-router-dom';
+import { z } from 'zod';
+import { 
+  Store, MapPin, Phone, Mail, Upload, Save, Eye, 
+  Globe, Image as ImageIcon, FileText, ExternalLink 
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+import { Link } from 'react-router-dom';
+
+interface Seller {
+  id: string;
+  store_name: string;
+  store_slug: string;
+  description: string | null;
+  description_sw: string | null;
+  logo_url: string | null;
+  banner_url: string | null;
+  location: string | null;
+  phone: string | null;
+  is_verified: boolean;
+  rating: number;
+  total_reviews: number;
+  total_products: number;
+  total_sales: number;
+}
+
+const settingsSchema = z.object({
+  storeName: z.string().min(3).max(100),
+  location: z.string().min(2).max(100),
+  phone: z.string().min(9).max(15),
+  description: z.string().max(500).optional(),
+  descriptionSw: z.string().max(500).optional(),
+});
+
+const SellerSettings = () => {
+  const { seller: initialSeller } = useOutletContext<{ seller: Seller }>();
+  const { language } = useLanguage();
+  
+  const [loading, setLoading] = useState(false);
+  const [seller, setSeller] = useState<Seller | null>(null);
+  
+  // Form state
+  const [storeName, setStoreName] = useState('');
+  const [location, setLocation] = useState('');
+  const [phone, setPhone] = useState('');
+  const [description, setDescription] = useState('');
+  const [descriptionSw, setDescriptionSw] = useState('');
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [bannerFile, setBannerFile] = useState<File | null>(null);
+  const [bannerPreview, setBannerPreview] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (initialSeller) {
+      fetchFullSeller();
+    }
+  }, [initialSeller]);
+
+  const fetchFullSeller = async () => {
+    const { data } = await supabase
+      .from('sellers')
+      .select('*')
+      .eq('id', initialSeller.id)
+      .single();
+    
+    if (data) {
+      setSeller(data);
+      setStoreName(data.store_name);
+      setLocation(data.location || '');
+      setPhone(data.phone || '');
+      setDescription(data.description || '');
+      setDescriptionSw(data.description_sw || '');
+      setLogoPreview(data.logo_url);
+      setBannerPreview(data.banner_url);
+    }
+  };
+
+  const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 2 * 1024 * 1024) {
+        toast.error(language === 'sw' ? 'Picha ni kubwa sana (max 2MB)' : 'Image too large (max 2MB)');
+        return;
+      }
+      setLogoFile(file);
+      setLogoPreview(URL.createObjectURL(file));
+    }
+  };
+
+  const handleBannerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error(language === 'sw' ? 'Picha ni kubwa sana (max 5MB)' : 'Image too large (max 5MB)');
+        return;
+      }
+      setBannerFile(file);
+      setBannerPreview(URL.createObjectURL(file));
+    }
+  };
+
+  const handleSave = async () => {
+    const result = settingsSchema.safeParse({ storeName, location, phone, description, descriptionSw });
+    if (!result.success) {
+      toast.error(language === 'sw' ? 'Tafadhali jaza taarifa zote kwa usahihi' : 'Please fill all fields correctly');
+      return;
+    }
+
+    setLoading(true);
+
+    let logoUrl = seller?.logo_url;
+    let bannerUrl = seller?.banner_url;
+
+    // Upload logo if changed
+    if (logoFile) {
+      const fileExt = logoFile.name.split('.').pop();
+      const fileName = `${seller?.id}-logo.${fileExt}`;
+      
+      const { error: uploadError } = await supabase.storage
+        .from('seller-assets')
+        .upload(fileName, logoFile, { upsert: true });
+
+      if (!uploadError) {
+        const { data: { publicUrl } } = supabase.storage
+          .from('seller-assets')
+          .getPublicUrl(fileName);
+        logoUrl = publicUrl;
+      }
+    }
+
+    // Upload banner if changed
+    if (bannerFile) {
+      const fileExt = bannerFile.name.split('.').pop();
+      const fileName = `${seller?.id}-banner.${fileExt}`;
+      
+      const { error: uploadError } = await supabase.storage
+        .from('seller-assets')
+        .upload(fileName, bannerFile, { upsert: true });
+
+      if (!uploadError) {
+        const { data: { publicUrl } } = supabase.storage
+          .from('seller-assets')
+          .getPublicUrl(fileName);
+        bannerUrl = publicUrl;
+      }
+    }
+
+    const { error } = await supabase
+      .from('sellers')
+      .update({
+        store_name: storeName,
+        location,
+        phone,
+        description,
+        description_sw: descriptionSw,
+        logo_url: logoUrl,
+        banner_url: bannerUrl,
+      })
+      .eq('id', seller?.id);
+
+    if (error) {
+      toast.error(language === 'sw' ? 'Kuna tatizo. Jaribu tena.' : 'Something went wrong.');
+    } else {
+      toast.success(language === 'sw' ? 'Mabadiliko yamehifadhiwa!' : 'Changes saved!');
+      fetchFullSeller();
+    }
+
+    setLoading(false);
+  };
+
+  if (!seller) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-4xl">
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="font-display text-2xl font-bold text-foreground">
+            {language === 'sw' ? 'Mipangilio ya Duka' : 'Store Settings'}
+          </h1>
+          <p className="text-muted-foreground">
+            {language === 'sw' ? 'Hariri taarifa za duka lako' : 'Edit your store information'}
+          </p>
+        </div>
+        <Button asChild variant="outline">
+          <Link to={`/store/${seller.store_slug}`} target="_blank">
+            <Eye className="h-4 w-4 mr-2" />
+            {language === 'sw' ? 'Angalia Duka' : 'View Store'}
+            <ExternalLink className="h-3 w-3 ml-1" />
+          </Link>
+        </Button>
+      </div>
+
+      <Tabs defaultValue="general" className="space-y-6">
+        <TabsList>
+          <TabsTrigger value="general">
+            <Store className="h-4 w-4 mr-2" />
+            {language === 'sw' ? 'Jumla' : 'General'}
+          </TabsTrigger>
+          <TabsTrigger value="branding">
+            <ImageIcon className="h-4 w-4 mr-2" />
+            {language === 'sw' ? 'Chapa' : 'Branding'}
+          </TabsTrigger>
+          <TabsTrigger value="description">
+            <FileText className="h-4 w-4 mr-2" />
+            {language === 'sw' ? 'Maelezo' : 'Description'}
+          </TabsTrigger>
+        </TabsList>
+
+        {/* General Tab */}
+        <TabsContent value="general">
+          <Card>
+            <CardHeader>
+              <CardTitle>{language === 'sw' ? 'Taarifa za Msingi' : 'Basic Information'}</CardTitle>
+              <CardDescription>
+                {language === 'sw' ? 'Taarifa muhimu za duka lako' : 'Essential store information'}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="storeName">{language === 'sw' ? 'Jina la Duka' : 'Store Name'}</Label>
+                <div className="relative">
+                  <Store className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="storeName"
+                    value={storeName}
+                    onChange={(e) => setStoreName(e.target.value)}
+                    className="pl-10"
+                    maxLength={100}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label>{language === 'sw' ? 'URL ya Duka' : 'Store URL'}</Label>
+                <div className="flex items-center gap-2 px-3 py-2 bg-muted rounded-md">
+                  <Globe className="h-4 w-4 text-muted-foreground" />
+                  <span className="text-sm text-muted-foreground">sokotz.com/store/</span>
+                  <span className="text-sm font-medium text-primary">{seller.store_slug}</span>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="location">{language === 'sw' ? 'Eneo' : 'Location'}</Label>
+                <div className="relative">
+                  <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="location"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    className="pl-10"
+                    maxLength={100}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="phone">{language === 'sw' ? 'Nambari ya Simu' : 'Phone Number'}</Label>
+                <div className="relative">
+                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="phone"
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="pl-10"
+                    maxLength={15}
+                  />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Branding Tab */}
+        <TabsContent value="branding">
+          <Card>
+            <CardHeader>
+              <CardTitle>{language === 'sw' ? 'Chapa ya Duka' : 'Store Branding'}</CardTitle>
+              <CardDescription>
+                {language === 'sw' ? 'Logo na picha ya duka lako' : 'Your store logo and banner image'}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {/* Logo */}
+              <div className="space-y-3">
+                <Label>{language === 'sw' ? 'Logo ya Duka' : 'Store Logo'}</Label>
+                <div className="flex items-center gap-4">
+                  <div className="w-24 h-24 rounded-xl border-2 border-dashed border-border flex items-center justify-center overflow-hidden bg-muted/50">
+                    {logoPreview ? (
+                      <img src={logoPreview} alt="Logo" className="w-full h-full object-cover" />
+                    ) : (
+                      <Upload className="h-8 w-8 text-muted-foreground" />
+                    )}
+                  </div>
+                  <div>
+                    <Input type="file" accept="image/*" onChange={handleLogoChange} className="max-w-[200px]" />
+                    <p className="text-xs text-muted-foreground mt-1">PNG, JPG max 2MB. 200x200px {language === 'sw' ? 'inapendekezwa' : 'recommended'}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Banner */}
+              <div className="space-y-3">
+                <Label>{language === 'sw' ? 'Bango la Duka' : 'Store Banner'}</Label>
+                <div className="space-y-3">
+                  <div className="w-full h-32 rounded-xl border-2 border-dashed border-border flex items-center justify-center overflow-hidden bg-muted/50">
+                    {bannerPreview ? (
+                      <img src={bannerPreview} alt="Banner" className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="text-center">
+                        <ImageIcon className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                        <span className="text-sm text-muted-foreground">1200x300px {language === 'sw' ? 'inapendekezwa' : 'recommended'}</span>
+                      </div>
+                    )}
+                  </div>
+                  <Input type="file" accept="image/*" onChange={handleBannerChange} />
+                  <p className="text-xs text-muted-foreground">PNG, JPG max 5MB</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Description Tab */}
+        <TabsContent value="description">
+          <Card>
+            <CardHeader>
+              <CardTitle>{language === 'sw' ? 'Maelezo ya Duka' : 'Store Description'}</CardTitle>
+              <CardDescription>
+                {language === 'sw' ? 'Eleza kuhusu duka lako kwa lugha mbili' : 'Describe your store in both languages'}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="description">{language === 'sw' ? 'Maelezo (Kiingereza)' : 'Description (English)'}</Label>
+                <Textarea
+                  id="description"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  rows={4}
+                  maxLength={500}
+                  placeholder={language === 'sw' ? 'Eleza duka lako kwa Kiingereza...' : 'Describe your store in English...'}
+                />
+                <p className="text-xs text-muted-foreground text-right">{description.length}/500</p>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="descriptionSw">{language === 'sw' ? 'Maelezo (Kiswahili)' : 'Description (Swahili)'}</Label>
+                <Textarea
+                  id="descriptionSw"
+                  value={descriptionSw}
+                  onChange={(e) => setDescriptionSw(e.target.value)}
+                  rows={4}
+                  maxLength={500}
+                  placeholder={language === 'sw' ? 'Eleza duka lako kwa Kiswahili...' : 'Describe your store in Swahili...'}
+                />
+                <p className="text-xs text-muted-foreground text-right">{descriptionSw.length}/500</p>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+
+      {/* Save Button */}
+      <div className="flex justify-end mt-6">
+        <Button onClick={handleSave} disabled={loading} size="lg">
+          <Save className="h-4 w-4 mr-2" />
+          {loading 
+            ? (language === 'sw' ? 'Inahifadhi...' : 'Saving...') 
+            : (language === 'sw' ? 'Hifadhi Mabadiliko' : 'Save Changes')}
+        </Button>
+      </div>
+    </div>
+  );
+};
+
+export default SellerSettings;
