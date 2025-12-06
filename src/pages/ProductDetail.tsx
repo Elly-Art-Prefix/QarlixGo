@@ -190,7 +190,7 @@ const ProductDetail = () => {
 
             {/* Seller */}
             <Link 
-              to={`/seller/${product.seller.store_slug}`}
+              to={`/store/${product.seller.store_slug}`}
               className="flex items-center gap-3 p-3 rounded-lg bg-secondary/50 hover:bg-secondary transition-colors"
             >
               <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
