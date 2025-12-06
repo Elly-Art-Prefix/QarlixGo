@@ -10,6 +10,7 @@ import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import SellerChatbot from '@/components/chat/SellerChatbot';
 
 interface Seller {
   id: string;
@@ -180,6 +181,7 @@ const SellerDashboard = () => {
           <Outlet context={{ seller }} />
         </div>
       </main>
+      {seller && <SellerChatbot sellerId={seller.id} />}
     </div>
   );
 };

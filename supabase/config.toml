@@ -2,3 +2,6 @@ project_id = "dsbspwmncuzemstlqtwl"
 
 [functions.buyer-assistant]
 verify_jwt = false
+
+[functions.seller-assistant]
+verify_jwt = false
