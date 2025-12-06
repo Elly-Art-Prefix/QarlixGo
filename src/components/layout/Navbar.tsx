@@ -1,16 +1,39 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Search, ShoppingCart, User, Menu, X, Store, Heart } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Search, ShoppingCart, User, Menu, X, Store, Heart, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { useAuth } from "@/lib/auth/AuthContext";
+import { toast } from "sonner";
 
 export const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [cartCount] = useState(3);
-  const { t } = useLanguage();
+  const [cartCount] = useState(0);
+  const { t, language } = useLanguage();
+  const { user, signOut, loading } = useAuth();
+  const navigate = useNavigate();
+
+  const handleSignOut = async () => {
+    await signOut();
+    toast.success(language === 'sw' ? 'Umetoka!' : 'Signed out!');
+    navigate('/');
+  };
+
+  const getInitials = (email: string | undefined) => {
+    if (!email) return 'U';
+    return email.charAt(0).toUpperCase();
+  };
 
   return (
     <nav className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/95 backdrop-blur-lg supports-[backdrop-filter]:bg-background/60">
@@ -71,13 +94,55 @@ export const Navbar = () => {
               )}
             </Button>
 
-            <Button variant="ghost" size="icon" className="hidden sm:flex">
-              <User className="h-5 w-5" />
-            </Button>
-
-            <Button variant="default" size="sm" className="hidden lg:flex" asChild>
-              <Link to="/sell">{t.nav.sellWithUs}</Link>
-            </Button>
+            {/* Auth Section */}
+            {!loading && (
+              user ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="relative">
+                      <Avatar className="h-8 w-8">
+                        <AvatarImage src="" />
+                        <AvatarFallback className="bg-primary text-primary-foreground text-sm">
+                          {getInitials(user.email)}
+                        </AvatarFallback>
+                      </Avatar>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48">
+                    <DropdownMenuItem className="text-sm text-muted-foreground">
+                      {user.email}
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <Link to="/profile" className="cursor-pointer">
+                        <User className="h-4 w-4 mr-2" />
+                        {language === 'sw' ? 'Wasifu Wangu' : 'My Profile'}
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link to="/orders" className="cursor-pointer">
+                        <ShoppingCart className="h-4 w-4 mr-2" />
+                        {language === 'sw' ? 'Maagizo Yangu' : 'My Orders'}
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-destructive">
+                      <LogOut className="h-4 w-4 mr-2" />
+                      {language === 'sw' ? 'Ondoka' : 'Sign Out'}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <div className="hidden sm:flex items-center gap-2">
+                  <Button variant="ghost" size="sm" asChild>
+                    <Link to="/auth/login">{t.nav.login}</Link>
+                  </Button>
+                  <Button variant="default" size="sm" asChild>
+                    <Link to="/auth/signup">{t.nav.signup}</Link>
+                  </Button>
+                </div>
+              )
+            )}
 
             {/* Mobile Menu Button */}
             <Button
@@ -116,12 +181,29 @@ export const Navbar = () => {
               <Button variant="ghost" className="justify-start" asChild>
                 <Link to="/deals">{t.nav.deals}</Link>
               </Button>
-              <Button variant="ghost" className="justify-start" asChild>
-                <Link to="/account">{t.nav.login}</Link>
-              </Button>
-              <Button variant="default" className="mt-2" asChild>
-                <Link to="/sell">{t.nav.sellWithUs}</Link>
-              </Button>
+              {user ? (
+                <>
+                  <Button variant="ghost" className="justify-start" asChild>
+                    <Link to="/profile">
+                      <User className="h-4 w-4 mr-2" />
+                      {language === 'sw' ? 'Wasifu Wangu' : 'My Profile'}
+                    </Link>
+                  </Button>
+                  <Button variant="ghost" className="justify-start text-destructive" onClick={handleSignOut}>
+                    <LogOut className="h-4 w-4 mr-2" />
+                    {language === 'sw' ? 'Ondoka' : 'Sign Out'}
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button variant="ghost" className="justify-start" asChild>
+                    <Link to="/auth/login">{t.nav.login}</Link>
+                  </Button>
+                  <Button variant="default" className="mt-2" asChild>
+                    <Link to="/auth/signup">{t.nav.signup}</Link>
+                  </Button>
+                </>
+              )}
             </div>
           </div>
         )}
