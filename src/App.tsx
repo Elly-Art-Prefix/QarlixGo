@@ -18,6 +18,7 @@ import SellerSetup from "./pages/seller/SellerSetup";
 import SellerProducts from "./pages/seller/SellerProducts";
 import AddProduct from "./pages/seller/AddProduct";
 import SellerOrders from "./pages/seller/SellerOrders";
+import SellerStore from "./pages/SellerStore";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -45,6 +46,7 @@ const App = () => (
                 <Route path="products/new" element={<AddProduct />} />
                 <Route path="orders" element={<SellerOrders />} />
               </Route>
+              <Route path="/store/:slug" element={<SellerStore />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
