@@ -1,53 +1,62 @@
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Star, MapPin, CheckCircle, ArrowRight } from "lucide-react";
+import { Star, MapPin, CheckCircle, ArrowRight, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { supabase } from "@/integrations/supabase/client";
 
-const sellers = [
-  {
-    id: 1,
-    name: "Kigoma Crafts",
-    avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop",
-    cover: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600&h=200&fit=crop",
-    location: "Dar es Salaam",
-    rating: 4.9,
-    reviews: 1234,
-    verified: true,
-    products: 156,
-    category: "Ufundi wa Mikono",
-    categoryEn: "Handmade Crafts",
-  },
-  {
-    id: 2,
-    name: "Arusha Home Living",
-    avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop",
-    cover: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&h=200&fit=crop",
-    location: "Arusha",
-    rating: 4.8,
-    reviews: 892,
-    verified: true,
-    products: 89,
-    category: "Maisha Endelevu",
-    categoryEn: "Sustainable Living",
-  },
-  {
-    id: 3,
-    name: "TechHub Dar",
-    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop",
-    cover: "https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=600&h=200&fit=crop",
-    location: "Dar es Salaam",
-    rating: 4.7,
-    reviews: 2156,
-    verified: true,
-    products: 234,
-    category: "Vifaa vya Kielektroniki",
-    categoryEn: "Electronics",
-  },
-];
+interface Seller {
+  id: string;
+  store_name: string;
+  store_slug: string;
+  logo_url: string | null;
+  banner_url: string | null;
+  location: string | null;
+  is_verified: boolean;
+  rating: number;
+  total_reviews: number;
+  total_products: number;
+}
 
 export const SellerSpotlight = () => {
   const { t, language } = useLanguage();
+  const [sellers, setSellers] = useState<Seller[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchSellers();
+  }, []);
+
+  const fetchSellers = async () => {
+    const { data } = await supabase
+      .from('sellers')
+      .select('id, store_name, store_slug, logo_url, banner_url, location, is_verified, rating, total_reviews, total_products')
+      .order('rating', { ascending: false })
+      .limit(3);
+
+    if (data) setSellers(data);
+    setLoading(false);
+  };
+
+  if (loading) {
+    return (
+      <section className="py-16 lg:py-24">
+        <div className="container mx-auto px-4">
+          <Skeleton className="h-10 w-64 mb-8" />
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-64 rounded-2xl" />
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (sellers.length === 0) {
+    return null; // Don't show section if no sellers
+  }
 
   return (
     <section className="py-16 lg:py-24">
@@ -73,62 +82,70 @@ export const SellerSpotlight = () => {
           {sellers.map((seller, index) => (
             <Link
               key={seller.id}
-              to={`/seller/${seller.id}`}
+              to={`/store/${seller.store_slug}`}
               className="group bg-card rounded-2xl border border-border overflow-hidden hover-lift animate-fade-up"
               style={{ animationDelay: `${index * 0.1}s` }}
             >
               {/* Cover Image */}
-              <div className="relative h-32 overflow-hidden">
-                <img
-                  src={seller.cover}
-                  alt={`${seller.name} store`}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+              <div className="relative h-28 overflow-hidden bg-gradient-to-r from-primary/20 to-accent/20">
+                {seller.banner_url ? (
+                  <img
+                    src={seller.banner_url}
+                    alt={seller.store_name}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-r from-primary/10 to-primary/5" />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent" />
               </div>
 
-              {/* Seller Info */}
-              <div className="relative px-5 pb-5">
-                <div className="absolute -top-8 left-5">
-                  <div className="relative">
-                    <img
-                      src={seller.avatar}
-                      alt={seller.name}
-                      className="w-16 h-16 rounded-xl border-4 border-card object-cover"
-                    />
-                    {seller.verified && (
-                      <div className="absolute -bottom-1 -right-1 p-0.5 bg-card rounded-full">
-                        <CheckCircle className="h-5 w-5 text-marketplace-teal fill-marketplace-teal/20" />
+              {/* Content */}
+              <div className="relative px-4 pb-4">
+                {/* Avatar */}
+                <div className="absolute -top-8 left-4">
+                  <div className="w-16 h-16 rounded-xl border-4 border-background bg-muted overflow-hidden shadow-lg">
+                    {seller.logo_url ? (
+                      <img
+                        src={seller.logo_url}
+                        alt={seller.store_name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary font-bold text-xl">
+                        {seller.store_name.charAt(0)}
                       </div>
                     )}
                   </div>
                 </div>
 
                 <div className="pt-10">
-                  <div className="flex items-start justify-between gap-2 mb-2">
-                    <div>
-                      <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors">
-                        {seller.name}
-                      </h3>
-                      <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                        <MapPin className="h-3.5 w-3.5" />
-                        {seller.location}
-                      </div>
-                    </div>
-                    <Badge variant="secondary" className="shrink-0">
-                      {language === 'sw' ? seller.category : seller.categoryEn}
-                    </Badge>
+                  <div className="flex items-center gap-2 mb-1">
+                    <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors">
+                      {seller.store_name}
+                    </h3>
+                    {seller.is_verified && (
+                      <CheckCircle className="w-4 h-4 text-primary fill-primary/20" />
+                    )}
                   </div>
 
-                  <div className="flex items-center justify-between pt-3 border-t border-border mt-3">
-                    <div className="flex items-center gap-1">
-                      <Star className="h-4 w-4 fill-marketplace-amber text-marketplace-amber" />
-                      <span className="font-medium text-foreground">{seller.rating}</span>
-                      <span className="text-sm text-muted-foreground">({seller.reviews.toLocaleString()})</span>
+                  {seller.location && (
+                    <div className="flex items-center gap-1 text-sm text-muted-foreground mb-3">
+                      <MapPin className="w-3 h-3" />
+                      {seller.location}
                     </div>
-                    <span className="text-sm text-muted-foreground">
-                      {seller.products} {t.sellers.products}
-                    </span>
+                  )}
+
+                  <div className="flex items-center justify-between text-sm">
+                    <div className="flex items-center gap-1">
+                      <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+                      <span className="font-medium">{Number(seller.rating || 0).toFixed(1)}</span>
+                      <span className="text-muted-foreground">({seller.total_reviews || 0})</span>
+                    </div>
+                    <div className="flex items-center gap-1 text-muted-foreground">
+                      <Package className="w-3 h-3" />
+                      {seller.total_products || 0} {language === 'sw' ? 'bidhaa' : 'products'}
+                    </div>
                   </div>
                 </div>
               </div>

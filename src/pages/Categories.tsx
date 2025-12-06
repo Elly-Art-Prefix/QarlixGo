@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
+import BuyerChatbot from '@/components/chat/BuyerChatbot';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Shirt, Home, Smartphone, Dumbbell, Sparkles, Leaf, Gift, Palette, Car, ChevronRight } from 'lucide-react';
@@ -100,6 +101,7 @@ const Categories = () => {
       </div>
 
       <Footer />
+      <BuyerChatbot />
     </div>
   );
 };

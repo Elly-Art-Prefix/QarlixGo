@@ -12,6 +12,7 @@ import Products from "./pages/Products";
 import ProductDetail from "./pages/ProductDetail";
 import Categories from "./pages/Categories";
 import CategoryPage from "./pages/CategoryPage";
+import Sellers from "./pages/Sellers";
 import BuyerDashboard from "./pages/BuyerDashboard";
 import SellerDashboard from "./pages/seller/SellerDashboard";
 import SellerSetup from "./pages/seller/SellerSetup";
@@ -37,9 +38,11 @@ const App = () => (
               <Route path="/auth/login" element={<Login />} />
               <Route path="/auth/signup" element={<Signup />} />
               <Route path="/products" element={<Products />} />
+              <Route path="/products/:id" element={<ProductDetail />} />
               <Route path="/product/:id" element={<ProductDetail />} />
               <Route path="/categories" element={<Categories />} />
               <Route path="/category/:slug" element={<CategoryPage />} />
+              <Route path="/sellers" element={<Sellers />} />
               <Route path="/dashboard" element={<BuyerDashboard />} />
               <Route path="/seller/setup" element={<SellerSetup />} />
               <Route path="/seller" element={<SellerDashboard />}>
