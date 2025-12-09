@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Search, ShoppingCart, User, Menu, X, Store, Heart, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,14 +16,36 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useCart } from "@/lib/cart/CartContext";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 export const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [accountType, setAccountType] = useState<'buyer' | 'seller' | null>(null);
   const { t, language } = useLanguage();
   const { user, signOut, loading } = useAuth();
   const { totalItems } = useCart();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (user) {
+      fetchAccountType();
+    } else {
+      setAccountType(null);
+    }
+  }, [user]);
+
+  const fetchAccountType = async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from('profiles')
+      .select('account_type')
+      .eq('id', user.id)
+      .single();
+    if (data) {
+      setAccountType(data.account_type);
+    }
+  };
 
   const handleSignOut = async () => {
     await signOut();
@@ -34,6 +56,22 @@ export const Navbar = () => {
   const getInitials = (email: string | undefined) => {
     if (!email) return 'U';
     return email.charAt(0).toUpperCase();
+  };
+
+  const getDashboardLink = () => {
+    if (accountType === 'seller') return '/seller';
+    return '/dashboard';
+  };
+
+  const getDashboardLabel = () => {
+    if (accountType === 'seller') {
+      return language === 'sw' ? 'Dashibodi ya Muuzaji' : 'Seller Dashboard';
+    }
+    return language === 'sw' ? 'Dashibodi Yangu' : 'My Dashboard';
+  };
+
+  const getDashboardIcon = () => {
+    return accountType === 'seller' ? Store : User;
   };
 
   return (
@@ -117,15 +155,9 @@ export const Navbar = () => {
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild>
-                      <Link to="/dashboard" className="cursor-pointer">
-                        <User className="h-4 w-4 mr-2" />
-                        {language === 'sw' ? 'Dashibodi Yangu' : 'My Dashboard'}
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link to="/seller" className="cursor-pointer">
-                        <Store className="h-4 w-4 mr-2" />
-                        {language === 'sw' ? 'Dashibodi ya Muuzaji' : 'Seller Dashboard'}
+                      <Link to={getDashboardLink()} className="cursor-pointer">
+                        {(() => { const Icon = getDashboardIcon(); return <Icon className="h-4 w-4 mr-2" />; })()}
+                        {getDashboardLabel()}
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
@@ -187,15 +219,9 @@ export const Navbar = () => {
               {user ? (
                 <>
                   <Button variant="ghost" className="justify-start" asChild>
-                    <Link to="/dashboard">
-                      <User className="h-4 w-4 mr-2" />
-                      {language === 'sw' ? 'Dashibodi Yangu' : 'My Dashboard'}
-                    </Link>
-                  </Button>
-                  <Button variant="ghost" className="justify-start" asChild>
-                    <Link to="/seller">
-                      <Store className="h-4 w-4 mr-2" />
-                      {language === 'sw' ? 'Dashibodi ya Muuzaji' : 'Seller Dashboard'}
+                    <Link to={getDashboardLink()}>
+                      {(() => { const Icon = getDashboardIcon(); return <Icon className="h-4 w-4 mr-2" />; })()}
+                      {getDashboardLabel()}
                     </Link>
                   </Button>
                   <Button variant="ghost" className="justify-start text-destructive" onClick={handleSignOut}>
