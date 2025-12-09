@@ -1,14 +1,48 @@
-import { Users, Store, Package, MapPin } from "lucide-react";
+import { Users, Store, Package, ShoppingCart } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 export const StatsSection = () => {
   const { t } = useLanguage();
+  const [stats, setStats] = useState({
+    customers: 0,
+    sellers: 0,
+    products: 0,
+    transactions: 0,
+  });
 
-  const stats = [
-    { label: t.stats.customers, value: "0", icon: Users },
-    { label: t.stats.sellers, value: "0", icon: Store },
-    { label: t.stats.products, value: "0", icon: Package },
-    { label: t.stats.transactions, value: "0", icon: MapPin },
+  useEffect(() => {
+    const fetchStats = async () => {
+      const [sellersResult, productsResult, ordersResult, profilesResult] = await Promise.all([
+        supabase.from("sellers").select("id", { count: "exact", head: true }),
+        supabase.from("products").select("id", { count: "exact", head: true }).eq("status", "published"),
+        supabase.from("orders").select("id", { count: "exact", head: true }),
+        supabase.from("profiles").select("id", { count: "exact", head: true }).eq("account_type", "buyer"),
+      ]);
+
+      setStats({
+        sellers: sellersResult.count || 0,
+        products: productsResult.count || 0,
+        transactions: ordersResult.count || 0,
+        customers: profilesResult.count || 0,
+      });
+    };
+
+    fetchStats();
+  }, []);
+
+  const formatCount = (count: number) => {
+    if (count >= 1000000) return `${(count / 1000000).toFixed(1)}M+`;
+    if (count >= 1000) return `${(count / 1000).toFixed(1)}K+`;
+    return count.toString();
+  };
+
+  const statsData = [
+    { label: t.stats.customers, value: formatCount(stats.customers), icon: Users },
+    { label: t.stats.sellers, value: formatCount(stats.sellers), icon: Store },
+    { label: t.stats.products, value: formatCount(stats.products), icon: Package },
+    { label: t.stats.transactions, value: formatCount(stats.transactions), icon: ShoppingCart },
   ];
 
   return (
@@ -32,7 +66,7 @@ export const StatsSection = () => {
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
-          {stats.map((stat, index) => {
+          {statsData.map((stat, index) => {
             const Icon = stat.icon;
             return (
               <div 

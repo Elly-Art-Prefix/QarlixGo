@@ -1,19 +1,58 @@
 import { Link } from "react-router-dom";
 import { Shirt, Home, Smartphone, Dumbbell, Sparkles, Leaf, Gift, Palette } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+
+interface CategoryCount {
+  [key: string]: number;
+}
 
 export const CategoriesSection = () => {
   const { t, language } = useLanguage();
+  const [categoryCounts, setCategoryCounts] = useState<CategoryCount>({});
+
+  useEffect(() => {
+    const fetchCategoryCounts = async () => {
+      const { data: dbCategories } = await supabase
+        .from("categories")
+        .select("id, slug");
+
+      if (dbCategories) {
+        const counts: CategoryCount = {};
+        
+        await Promise.all(
+          dbCategories.map(async (cat) => {
+            const { count } = await supabase
+              .from("products")
+              .select("id", { count: "exact", head: true })
+              .eq("category_id", cat.id)
+              .eq("status", "published");
+            counts[cat.slug] = count || 0;
+          })
+        );
+        
+        setCategoryCounts(counts);
+      }
+    };
+
+    fetchCategoryCounts();
+  }, []);
+
+  const formatCount = (count: number) => {
+    if (count >= 1000) return `${(count / 1000).toFixed(1)}K+`;
+    return count.toString();
+  };
 
   const categories = [
-    { name: language === 'sw' ? "Mitindo" : "Fashion", icon: Shirt, color: "bg-pink-500/10 text-pink-600", count: "0" },
-    { name: language === 'sw' ? "Nyumba & Maisha" : "Home & Living", icon: Home, color: "bg-amber-500/10 text-amber-600", count: "0" },
-    { name: language === 'sw' ? "Vifaa vya Kielektroniki" : "Electronics", icon: Smartphone, color: "bg-blue-500/10 text-blue-600", count: "0" },
-    { name: language === 'sw' ? "Michezo" : "Sports", icon: Dumbbell, color: "bg-green-500/10 text-green-600", count: "0" },
-    { name: language === 'sw' ? "Urembo" : "Beauty", icon: Sparkles, color: "bg-purple-500/10 text-purple-600", count: "0" },
-    { name: language === 'sw' ? "Mazao Asilia" : "Organic", icon: Leaf, color: "bg-emerald-500/10 text-emerald-600", count: "0" },
-    { name: language === 'sw' ? "Zawadi" : "Gifts", icon: Gift, color: "bg-red-500/10 text-red-600", count: "0" },
-    { name: language === 'sw' ? "Sanaa & Ufundi" : "Art & Crafts", icon: Palette, color: "bg-indigo-500/10 text-indigo-600", count: "0" },
+    { name: language === 'sw' ? "Mitindo" : "Fashion", slug: "fashion", icon: Shirt, color: "bg-pink-500/10 text-pink-600" },
+    { name: language === 'sw' ? "Nyumba & Maisha" : "Home & Living", slug: "home-living", icon: Home, color: "bg-amber-500/10 text-amber-600" },
+    { name: language === 'sw' ? "Vifaa vya Kielektroniki" : "Electronics", slug: "electronics", icon: Smartphone, color: "bg-blue-500/10 text-blue-600" },
+    { name: language === 'sw' ? "Michezo" : "Sports", slug: "sports", icon: Dumbbell, color: "bg-green-500/10 text-green-600" },
+    { name: language === 'sw' ? "Urembo" : "Beauty", slug: "beauty", icon: Sparkles, color: "bg-purple-500/10 text-purple-600" },
+    { name: language === 'sw' ? "Mazao Asilia" : "Organic", slug: "organic", icon: Leaf, color: "bg-emerald-500/10 text-emerald-600" },
+    { name: language === 'sw' ? "Zawadi" : "Gifts", slug: "gifts", icon: Gift, color: "bg-red-500/10 text-red-600" },
+    { name: language === 'sw' ? "Sanaa & Ufundi" : "Art & Crafts", slug: "art-crafts", icon: Palette, color: "bg-indigo-500/10 text-indigo-600" },
   ];
 
   return (
@@ -33,8 +72,8 @@ export const CategoriesSection = () => {
             const Icon = category.icon;
             return (
               <Link
-                key={category.name}
-                to={`/category/${category.name.toLowerCase().replace(/ & /g, '-')}`}
+                key={category.slug}
+                to={`/category/${category.slug}`}
                 className="group relative overflow-hidden rounded-2xl bg-card border border-border p-6 hover-lift animate-fade-up"
                 style={{ animationDelay: `${index * 0.05}s` }}
               >
@@ -45,7 +84,7 @@ export const CategoriesSection = () => {
                   {category.name}
                 </h3>
                 <p className="text-sm text-muted-foreground">
-                  {category.count} {language === 'sw' ? 'bidhaa' : 'products'}
+                  {formatCount(categoryCounts[category.slug] || 0)} {language === 'sw' ? 'bidhaa' : 'products'}
                 </p>
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/0 to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity" />
               </Link>
