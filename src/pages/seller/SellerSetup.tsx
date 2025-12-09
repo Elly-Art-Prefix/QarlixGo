@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { z } from 'zod';
 import { 
   Store, MapPin, Phone, FileText, ArrowRight, ArrowLeft, 
-  Upload, User, Mail, Globe, CreditCard, CheckCircle, Building 
+  Upload, User, Mail, Globe, CreditCard, CheckCircle, Building,
+  Loader2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,7 +17,6 @@ import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-
 const setupSchema = z.object({
   storeName: z.string().min(3, 'Store name must be at least 3 characters').max(100),
   storeSlug: z.string().min(3).max(50).regex(/^[a-z0-9-]+$/, 'Only lowercase letters, numbers, and hyphens allowed'),
@@ -58,12 +58,13 @@ const categories = [
 ];
 
 const SellerSetup = () => {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { language } = useLanguage();
   const navigate = useNavigate();
   
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [checkingExisting, setCheckingExisting] = useState(true);
   
   // Form state
   const [storeName, setStoreName] = useState('');
@@ -78,6 +79,36 @@ const SellerSetup = () => {
   const [category, setCategory] = useState('');
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
+
+  // Check if user already has a seller account
+  useEffect(() => {
+    const checkExistingSeller = async () => {
+      if (!user) {
+        setCheckingExisting(false);
+        return;
+      }
+      
+      const { data: existingSeller } = await supabase
+        .from('sellers')
+        .select('id')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      
+      if (existingSeller) {
+        toast.info(language === 'sw' 
+          ? 'Una duka tayari. Unapelekwa kwenye dashibodi...' 
+          : 'You already have a store. Redirecting to dashboard...');
+        navigate('/seller');
+        return;
+      }
+      
+      setCheckingExisting(false);
+    };
+    
+    if (!authLoading) {
+      checkExistingSeller();
+    }
+  }, [user, authLoading, navigate, language]);
 
   const generateSlug = (name: string) => {
     return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
@@ -211,6 +242,14 @@ const SellerSetup = () => {
     toast.success(language === 'sw' ? 'Duka lako limetengenezwa!' : 'Your store has been created!');
     navigate('/seller');
   };
+
+  if (authLoading || checkingExisting) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-background via-secondary/20 to-background flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   if (!user) {
     navigate('/auth/login');
