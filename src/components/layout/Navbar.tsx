@@ -117,15 +117,15 @@ export const Navbar = () => {
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild>
-                      <Link to="/profile" className="cursor-pointer">
+                      <Link to="/dashboard" className="cursor-pointer">
                         <User className="h-4 w-4 mr-2" />
-                        {language === 'sw' ? 'Wasifu Wangu' : 'My Profile'}
+                        {language === 'sw' ? 'Dashibodi Yangu' : 'My Dashboard'}
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link to="/orders" className="cursor-pointer">
-                        <ShoppingCart className="h-4 w-4 mr-2" />
-                        {language === 'sw' ? 'Maagizo Yangu' : 'My Orders'}
+                      <Link to="/seller" className="cursor-pointer">
+                        <Store className="h-4 w-4 mr-2" />
+                        {language === 'sw' ? 'Dashibodi ya Muuzaji' : 'Seller Dashboard'}
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
@@ -182,14 +182,20 @@ export const Navbar = () => {
                 <Link to="/sellers">{t.nav.sellers}</Link>
               </Button>
               <Button variant="ghost" className="justify-start" asChild>
-                <Link to="/deals">{t.nav.deals}</Link>
+                <Link to="/products">{t.nav.deals}</Link>
               </Button>
               {user ? (
                 <>
                   <Button variant="ghost" className="justify-start" asChild>
-                    <Link to="/profile">
+                    <Link to="/dashboard">
                       <User className="h-4 w-4 mr-2" />
-                      {language === 'sw' ? 'Wasifu Wangu' : 'My Profile'}
+                      {language === 'sw' ? 'Dashibodi Yangu' : 'My Dashboard'}
+                    </Link>
+                  </Button>
+                  <Button variant="ghost" className="justify-start" asChild>
+                    <Link to="/seller">
+                      <Store className="h-4 w-4 mr-2" />
+                      {language === 'sw' ? 'Dashibodi ya Muuzaji' : 'Seller Dashboard'}
                     </Link>
                   </Button>
                   <Button variant="ghost" className="justify-start text-destructive" onClick={handleSignOut}>

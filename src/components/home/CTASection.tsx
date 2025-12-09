@@ -50,13 +50,13 @@ export const CTASection = () => {
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button variant="hero" size="xl" className="group" asChild>
-                <Link to="/sell">
+                <Link to="/seller/setup">
                   {t.cta.startSelling}
                   <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
                 </Link>
               </Button>
               <Button variant="hero-outline" size="xl" asChild>
-                <Link to="/seller-guide">
+                <Link to="/sellers">
                   {t.cta.learnMore}
                 </Link>
               </Button>

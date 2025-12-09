@@ -1,6 +1,7 @@
 import { ArrowRight, ShieldCheck, Truck, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Link } from "react-router-dom";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export const HeroSection = () => {
@@ -36,12 +37,16 @@ export const HeroSection = () => {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12 animate-fade-up stagger-3">
-            <Button variant="hero" size="xl" className="group">
-              {t.hero.shopNow}
-              <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+            <Button variant="hero" size="xl" className="group" asChild>
+              <Link to="/products">
+                {t.hero.shopNow}
+                <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+              </Link>
             </Button>
-            <Button variant="hero-outline" size="xl">
-              {t.hero.becomeSeller}
+            <Button variant="hero-outline" size="xl" asChild>
+              <Link to="/seller/setup">
+                {t.hero.becomeSeller}
+              </Link>
             </Button>
           </div>
 
