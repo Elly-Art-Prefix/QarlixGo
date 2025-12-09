@@ -115,6 +115,11 @@ const SellerSettings = () => {
       return;
     }
 
+    if (!seller?.id) {
+      toast.error(language === 'sw' ? 'Duka halipatikani' : 'Store not found');
+      return;
+    }
+
     setLoading(true);
 
     let logoUrl = seller?.logo_url;
@@ -123,35 +128,57 @@ const SellerSettings = () => {
     // Upload logo if changed
     if (logoFile) {
       const fileExt = logoFile.name.split('.').pop();
-      const fileName = `${seller?.id}-logo.${fileExt}`;
+      const timestamp = Date.now();
+      const fileName = `${seller.id}/logo-${timestamp}.${fileExt}`;
       
       const { error: uploadError } = await supabase.storage
         .from('seller-assets')
-        .upload(fileName, logoFile, { upsert: true });
+        .upload(fileName, logoFile, { 
+          cacheControl: '3600',
+          upsert: true 
+        });
 
-      if (!uploadError) {
-        const { data: { publicUrl } } = supabase.storage
-          .from('seller-assets')
-          .getPublicUrl(fileName);
-        logoUrl = publicUrl;
+      if (uploadError) {
+        console.error('Logo upload error:', uploadError);
+        toast.error(language === 'sw' 
+          ? `Imeshindwa kupakia logo: ${uploadError.message}` 
+          : `Failed to upload logo: ${uploadError.message}`);
+        setLoading(false);
+        return;
       }
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('seller-assets')
+        .getPublicUrl(fileName);
+      logoUrl = publicUrl;
     }
 
     // Upload banner if changed
     if (bannerFile) {
       const fileExt = bannerFile.name.split('.').pop();
-      const fileName = `${seller?.id}-banner.${fileExt}`;
+      const timestamp = Date.now();
+      const fileName = `${seller.id}/banner-${timestamp}.${fileExt}`;
       
       const { error: uploadError } = await supabase.storage
         .from('seller-assets')
-        .upload(fileName, bannerFile, { upsert: true });
+        .upload(fileName, bannerFile, { 
+          cacheControl: '3600',
+          upsert: true 
+        });
 
-      if (!uploadError) {
-        const { data: { publicUrl } } = supabase.storage
-          .from('seller-assets')
-          .getPublicUrl(fileName);
-        bannerUrl = publicUrl;
+      if (uploadError) {
+        console.error('Banner upload error:', uploadError);
+        toast.error(language === 'sw' 
+          ? `Imeshindwa kupakia bango: ${uploadError.message}` 
+          : `Failed to upload banner: ${uploadError.message}`);
+        setLoading(false);
+        return;
       }
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('seller-assets')
+        .getPublicUrl(fileName);
+      bannerUrl = publicUrl;
     }
 
     const { error } = await supabase
@@ -165,12 +192,15 @@ const SellerSettings = () => {
         logo_url: logoUrl,
         banner_url: bannerUrl,
       })
-      .eq('id', seller?.id);
+      .eq('id', seller.id);
 
     if (error) {
+      console.error('Update error:', error);
       toast.error(language === 'sw' ? 'Kuna tatizo. Jaribu tena.' : 'Something went wrong.');
     } else {
       toast.success(language === 'sw' ? 'Mabadiliko yamehifadhiwa!' : 'Changes saved!');
+      setLogoFile(null);
+      setBannerFile(null);
       fetchFullSeller();
     }
 
