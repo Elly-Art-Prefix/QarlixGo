@@ -199,20 +199,31 @@ const SellerSetup = () => {
     let logoUrl: string | null = null;
 
     // Upload logo if provided
-    if (logoFile) {
+    if (logoFile && user?.id) {
       const fileExt = logoFile.name.split('.').pop();
-      const fileName = `${user?.id}-logo.${fileExt}`;
+      const timestamp = Date.now();
+      const fileName = `${user.id}/logo-${timestamp}.${fileExt}`;
       
-      const { error: uploadError, data: uploadData } = await supabase.storage
+      const { error: uploadError } = await supabase.storage
         .from('seller-assets')
-        .upload(fileName, logoFile, { upsert: true });
+        .upload(fileName, logoFile, { 
+          cacheControl: '3600',
+          upsert: true 
+        });
 
-      if (!uploadError && uploadData) {
-        const { data: { publicUrl } } = supabase.storage
-          .from('seller-assets')
-          .getPublicUrl(fileName);
-        logoUrl = publicUrl;
+      if (uploadError) {
+        console.error('Logo upload error:', uploadError);
+        toast.error(language === 'sw' 
+          ? `Imeshindwa kupakia logo: ${uploadError.message}` 
+          : `Failed to upload logo: ${uploadError.message}`);
+        setLoading(false);
+        return;
       }
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('seller-assets')
+        .getPublicUrl(fileName);
+      logoUrl = publicUrl;
     }
 
     // Create seller profile
