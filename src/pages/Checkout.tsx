@@ -1,0 +1,623 @@
+import { useState, useEffect } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { ArrowLeft, MapPin, Phone, User, Mail, CreditCard, Truck, Loader2, Check, Smartphone } from 'lucide-react';
+import { Navbar } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Separator } from '@/components/ui/separator';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { useCart } from '@/lib/cart/CartContext';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { useAuth } from '@/lib/auth/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+
+interface ShippingAddress {
+  fullName: string;
+  phone: string;
+  email: string;
+  region: string;
+  district: string;
+  street: string;
+  notes: string;
+}
+
+const REGIONS = [
+  'Dar es Salaam', 'Arusha', 'Mwanza', 'Dodoma', 'Mbeya', 'Morogoro',
+  'Tanga', 'Zanzibar', 'Kilimanjaro', 'Iringa', 'Kagera', 'Kigoma',
+  'Mara', 'Mtwara', 'Pwani', 'Rukwa', 'Ruvuma', 'Shinyanga',
+  'Singida', 'Tabora', 'Lindi', 'Geita', 'Katavi', 'Njombe', 'Simiyu', 'Songwe'
+];
+
+const SHIPPING_COSTS: Record<string, number> = {
+  'Dar es Salaam': 3000,
+  'Arusha': 8000,
+  'Mwanza': 10000,
+  'Dodoma': 7000,
+  'Mbeya': 12000,
+  'default': 10000
+};
+
+const Checkout = () => {
+  const navigate = useNavigate();
+  const { items, totalPrice, clearCart } = useCart();
+  const { language } = useLanguage();
+  const { user } = useAuth();
+  
+  const [loading, setLoading] = useState(false);
+  const [step, setStep] = useState<'shipping' | 'payment' | 'confirmation'>('shipping');
+  const [paymentMethod, setPaymentMethod] = useState<'mpesa' | 'tigopesa' | 'cod'>('mpesa');
+  const [paymentPhone, setPaymentPhone] = useState('');
+  const [orderId, setOrderId] = useState<string | null>(null);
+  
+  const [shippingAddress, setShippingAddress] = useState<ShippingAddress>({
+    fullName: '',
+    phone: '',
+    email: '',
+    region: '',
+    district: '',
+    street: '',
+    notes: ''
+  });
+
+  // Redirect if cart is empty
+  useEffect(() => {
+    if (items.length === 0 && !orderId) {
+      navigate('/cart');
+    }
+  }, [items, navigate, orderId]);
+
+  // Pre-fill user info
+  useEffect(() => {
+    const fetchProfile = async () => {
+      if (!user) return;
+      
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('full_name, email, phone')
+        .eq('id', user.id)
+        .single();
+
+      if (profile) {
+        setShippingAddress(prev => ({
+          ...prev,
+          fullName: profile.full_name || '',
+          email: profile.email || user.email || '',
+          phone: profile.phone || ''
+        }));
+        setPaymentPhone(profile.phone || '');
+      }
+    };
+
+    fetchProfile();
+  }, [user]);
+
+  const formatPrice = (price: number) => {
+    return new Intl.NumberFormat('en-TZ', {
+      style: 'currency',
+      currency: 'TZS',
+      minimumFractionDigits: 0,
+    }).format(price);
+  };
+
+  const getShippingCost = () => {
+    return SHIPPING_COSTS[shippingAddress.region] || SHIPPING_COSTS.default;
+  };
+
+  const grandTotal = totalPrice + (shippingAddress.region ? getShippingCost() : 0);
+
+  const generateOrderNumber = () => {
+    const timestamp = Date.now().toString(36).toUpperCase();
+    const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+    return `STZ-${timestamp}-${random}`;
+  };
+
+  const handleShippingSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!shippingAddress.fullName || !shippingAddress.phone || !shippingAddress.region || !shippingAddress.street) {
+      toast.error(language === 'sw' ? 'Tafadhali jaza sehemu zote zinazohitajika' : 'Please fill in all required fields');
+      return;
+    }
+
+    setStep('payment');
+  };
+
+  const handlePaymentSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!user) {
+      toast.error(language === 'sw' ? 'Tafadhali ingia kwanza' : 'Please log in first');
+      navigate('/auth/login');
+      return;
+    }
+
+    if ((paymentMethod === 'mpesa' || paymentMethod === 'tigopesa') && !paymentPhone) {
+      toast.error(language === 'sw' ? 'Tafadhali weka namba ya simu' : 'Please enter phone number');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      // Create order
+      const orderNumber = generateOrderNumber();
+      const shippingCost = getShippingCost();
+
+      const { data: order, error: orderError } = await supabase
+        .from('orders')
+        .insert({
+          buyer_id: user.id,
+          order_number: orderNumber,
+          subtotal: totalPrice,
+          shipping_cost: shippingCost,
+          total: grandTotal,
+          status: 'pending',
+          payment_status: 'pending',
+          payment_method: paymentMethod,
+          shipping_address: {
+            fullName: shippingAddress.fullName,
+            phone: shippingAddress.phone,
+            email: shippingAddress.email,
+            region: shippingAddress.region,
+            district: shippingAddress.district,
+            street: shippingAddress.street,
+            notes: shippingAddress.notes
+          },
+          notes: shippingAddress.notes
+        })
+        .select()
+        .single();
+
+      if (orderError) {
+        console.error('Order creation error:', orderError);
+        throw new Error('Failed to create order');
+      }
+
+      // Create order items
+      const orderItems = items.map(item => ({
+        order_id: order.id,
+        product_id: item.productId,
+        seller_id: item.sellerId || null,
+        quantity: item.quantity,
+        price: item.price,
+        total: item.price * item.quantity,
+        status: 'pending'
+      }));
+
+      const { error: itemsError } = await supabase
+        .from('order_items')
+        .insert(orderItems);
+
+      if (itemsError) {
+        console.error('Order items error:', itemsError);
+        // Still continue even if items fail
+      }
+
+      setOrderId(order.id);
+
+      // Process payment
+      const { data: paymentResult, error: paymentError } = await supabase.functions.invoke('process-payment', {
+        body: {
+          orderId: order.id,
+          amount: grandTotal,
+          paymentMethod,
+          phoneNumber: paymentPhone,
+          customerName: shippingAddress.fullName,
+          customerEmail: shippingAddress.email
+        }
+      });
+
+      if (paymentError) {
+        console.error('Payment error:', paymentError);
+        throw new Error('Payment processing failed');
+      }
+
+      if (!paymentResult.success) {
+        throw new Error(paymentResult.error || 'Payment failed');
+      }
+
+      // Clear cart and show confirmation
+      clearCart();
+      setStep('confirmation');
+
+      if (paymentMethod === 'cod') {
+        toast.success(language === 'sw' ? 'Agizo limewekwa! Lipa wakati wa kupokea.' : 'Order placed! Pay on delivery.');
+      } else {
+        toast.success(language === 'sw' ? 'Malipo yameanzishwa. Angalia simu yako.' : 'Payment initiated. Check your phone.');
+      }
+
+    } catch (error) {
+      console.error('Checkout error:', error);
+      toast.error(error instanceof Error ? error.message : 'Checkout failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (step === 'confirmation') {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar />
+        <main className="container mx-auto px-4 py-16">
+          <Card className="max-w-lg mx-auto p-8 text-center">
+            <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
+              <Check className="w-10 h-10 text-primary" />
+            </div>
+            <h1 className="text-2xl font-display font-bold mb-2">
+              {language === 'sw' ? 'Agizo Limewekwa!' : 'Order Placed!'}
+            </h1>
+            <p className="text-muted-foreground mb-6">
+              {paymentMethod === 'cod' 
+                ? (language === 'sw' ? 'Agizo lako limekubaliwa. Utawasiliana na kulipia wakati wa kupokea.' : 'Your order is confirmed. You will be contacted and pay upon delivery.')
+                : (language === 'sw' ? 'Tafadhali kamilisha malipo kwenye simu yako.' : 'Please complete the payment on your phone.')
+              }
+            </p>
+            <div className="space-y-3">
+              <Button asChild className="w-full">
+                <Link to="/dashboard">
+                  {language === 'sw' ? 'Angalia Maagizo' : 'View Orders'}
+                </Link>
+              </Button>
+              <Button variant="outline" asChild className="w-full">
+                <Link to="/products">
+                  {language === 'sw' ? 'Endelea Kununua' : 'Continue Shopping'}
+                </Link>
+              </Button>
+            </div>
+          </Card>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Navbar />
+      <main className="container mx-auto px-4 py-8">
+        {/* Header */}
+        <div className="mb-8">
+          <Button variant="ghost" onClick={() => step === 'payment' ? setStep('shipping') : navigate('/cart')} className="mb-4">
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            {language === 'sw' ? 'Rudi' : 'Back'}
+          </Button>
+          <h1 className="text-3xl font-display font-bold">
+            {language === 'sw' ? 'Maliza Ununuzi' : 'Checkout'}
+          </h1>
+          
+          {/* Progress Steps */}
+          <div className="flex items-center gap-4 mt-4">
+            <div className={`flex items-center gap-2 ${step === 'shipping' ? 'text-primary' : 'text-muted-foreground'}`}>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${step === 'shipping' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
+                1
+              </div>
+              <span className="hidden sm:inline">{language === 'sw' ? 'Anwani' : 'Shipping'}</span>
+            </div>
+            <div className="flex-1 h-px bg-border" />
+            <div className={`flex items-center gap-2 ${step === 'payment' ? 'text-primary' : 'text-muted-foreground'}`}>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${step === 'payment' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
+                2
+              </div>
+              <span className="hidden sm:inline">{language === 'sw' ? 'Malipo' : 'Payment'}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid lg:grid-cols-3 gap-8">
+          {/* Main Form */}
+          <div className="lg:col-span-2">
+            {step === 'shipping' && (
+              <Card className="p-6">
+                <h2 className="text-xl font-semibold mb-6 flex items-center gap-2">
+                  <MapPin className="w-5 h-5 text-primary" />
+                  {language === 'sw' ? 'Anwani ya Usafirishaji' : 'Shipping Address'}
+                </h2>
+                <form onSubmit={handleShippingSubmit} className="space-y-4">
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="fullName">
+                        {language === 'sw' ? 'Jina Kamili' : 'Full Name'} *
+                      </Label>
+                      <div className="relative">
+                        <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                        <Input
+                          id="fullName"
+                          className="pl-10"
+                          value={shippingAddress.fullName}
+                          onChange={(e) => setShippingAddress(prev => ({ ...prev, fullName: e.target.value }))}
+                          required
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="phone">
+                        {language === 'sw' ? 'Namba ya Simu' : 'Phone Number'} *
+                      </Label>
+                      <div className="relative">
+                        <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                        <Input
+                          id="phone"
+                          type="tel"
+                          className="pl-10"
+                          placeholder="0712 345 678"
+                          value={shippingAddress.phone}
+                          onChange={(e) => setShippingAddress(prev => ({ ...prev, phone: e.target.value }))}
+                          required
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="email">
+                      {language === 'sw' ? 'Barua Pepe' : 'Email'} ({language === 'sw' ? 'si lazima' : 'optional'})
+                    </Label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <Input
+                        id="email"
+                        type="email"
+                        className="pl-10"
+                        value={shippingAddress.email}
+                        onChange={(e) => setShippingAddress(prev => ({ ...prev, email: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="region">
+                        {language === 'sw' ? 'Mkoa' : 'Region'} *
+                      </Label>
+                      <select
+                        id="region"
+                        className="w-full h-10 px-3 rounded-md border border-input bg-background text-sm"
+                        value={shippingAddress.region}
+                        onChange={(e) => setShippingAddress(prev => ({ ...prev, region: e.target.value }))}
+                        required
+                      >
+                        <option value="">{language === 'sw' ? 'Chagua Mkoa' : 'Select Region'}</option>
+                        {REGIONS.map(region => (
+                          <option key={region} value={region}>{region}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="district">
+                        {language === 'sw' ? 'Wilaya' : 'District'}
+                      </Label>
+                      <Input
+                        id="district"
+                        value={shippingAddress.district}
+                        onChange={(e) => setShippingAddress(prev => ({ ...prev, district: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="street">
+                      {language === 'sw' ? 'Mtaa / Anwani Kamili' : 'Street / Full Address'} *
+                    </Label>
+                    <Textarea
+                      id="street"
+                      placeholder={language === 'sw' ? 'Mfano: Mtaa wa Kijitonyama, Karibu na...' : 'E.g.: Kijitonyama Street, Near...'}
+                      value={shippingAddress.street}
+                      onChange={(e) => setShippingAddress(prev => ({ ...prev, street: e.target.value }))}
+                      required
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="notes">
+                      {language === 'sw' ? 'Maelezo ya Ziada' : 'Delivery Notes'} ({language === 'sw' ? 'si lazima' : 'optional'})
+                    </Label>
+                    <Textarea
+                      id="notes"
+                      placeholder={language === 'sw' ? 'Maelekezo mengine ya usafirishaji...' : 'Additional delivery instructions...'}
+                      value={shippingAddress.notes}
+                      onChange={(e) => setShippingAddress(prev => ({ ...prev, notes: e.target.value }))}
+                    />
+                  </div>
+
+                  <Button type="submit" className="w-full" size="lg">
+                    {language === 'sw' ? 'Endelea na Malipo' : 'Continue to Payment'}
+                  </Button>
+                </form>
+              </Card>
+            )}
+
+            {step === 'payment' && (
+              <Card className="p-6">
+                <h2 className="text-xl font-semibold mb-6 flex items-center gap-2">
+                  <CreditCard className="w-5 h-5 text-primary" />
+                  {language === 'sw' ? 'Njia ya Malipo' : 'Payment Method'}
+                </h2>
+                <form onSubmit={handlePaymentSubmit} className="space-y-6">
+                  <RadioGroup value={paymentMethod} onValueChange={(v) => setPaymentMethod(v as any)}>
+                    {/* M-Pesa */}
+                    <div className={`border rounded-lg p-4 cursor-pointer transition-colors ${paymentMethod === 'mpesa' ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'}`}>
+                      <div className="flex items-center gap-3">
+                        <RadioGroupItem value="mpesa" id="mpesa" />
+                        <Label htmlFor="mpesa" className="flex-1 cursor-pointer">
+                          <div className="flex items-center gap-3">
+                            <div className="w-12 h-12 bg-[#E20613] rounded-lg flex items-center justify-center text-white font-bold text-xs">
+                              M-PESA
+                            </div>
+                            <div>
+                              <p className="font-medium">M-Pesa</p>
+                              <p className="text-sm text-muted-foreground">
+                                {language === 'sw' ? 'Lipa kupitia M-Pesa' : 'Pay via M-Pesa mobile money'}
+                              </p>
+                            </div>
+                          </div>
+                        </Label>
+                      </div>
+                    </div>
+
+                    {/* Tigo Pesa */}
+                    <div className={`border rounded-lg p-4 cursor-pointer transition-colors ${paymentMethod === 'tigopesa' ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'}`}>
+                      <div className="flex items-center gap-3">
+                        <RadioGroupItem value="tigopesa" id="tigopesa" />
+                        <Label htmlFor="tigopesa" className="flex-1 cursor-pointer">
+                          <div className="flex items-center gap-3">
+                            <div className="w-12 h-12 bg-[#003399] rounded-lg flex items-center justify-center text-white font-bold text-xs">
+                              TIGO
+                            </div>
+                            <div>
+                              <p className="font-medium">Tigo Pesa</p>
+                              <p className="text-sm text-muted-foreground">
+                                {language === 'sw' ? 'Lipa kupitia Tigo Pesa' : 'Pay via Tigo Pesa mobile money'}
+                              </p>
+                            </div>
+                          </div>
+                        </Label>
+                      </div>
+                    </div>
+
+                    {/* Cash on Delivery */}
+                    <div className={`border rounded-lg p-4 cursor-pointer transition-colors ${paymentMethod === 'cod' ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'}`}>
+                      <div className="flex items-center gap-3">
+                        <RadioGroupItem value="cod" id="cod" />
+                        <Label htmlFor="cod" className="flex-1 cursor-pointer">
+                          <div className="flex items-center gap-3">
+                            <div className="w-12 h-12 bg-muted rounded-lg flex items-center justify-center">
+                              <Truck className="w-6 h-6 text-muted-foreground" />
+                            </div>
+                            <div>
+                              <p className="font-medium">
+                                {language === 'sw' ? 'Lipa Wakati wa Kupokea' : 'Cash on Delivery'}
+                              </p>
+                              <p className="text-sm text-muted-foreground">
+                                {language === 'sw' ? 'Lipa taslimu wakati bidhaa zinapofika' : 'Pay cash when products arrive'}
+                              </p>
+                            </div>
+                          </div>
+                        </Label>
+                      </div>
+                    </div>
+                  </RadioGroup>
+
+                  {/* Phone Number for Mobile Money */}
+                  {(paymentMethod === 'mpesa' || paymentMethod === 'tigopesa') && (
+                    <div className="space-y-2">
+                      <Label htmlFor="paymentPhone">
+                        {language === 'sw' ? 'Namba ya Simu ya Malipo' : 'Payment Phone Number'} *
+                      </Label>
+                      <div className="relative">
+                        <Smartphone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                        <Input
+                          id="paymentPhone"
+                          type="tel"
+                          className="pl-10"
+                          placeholder={paymentMethod === 'mpesa' ? '0712 345 678' : '0715 345 678'}
+                          value={paymentPhone}
+                          onChange={(e) => setPaymentPhone(e.target.value)}
+                          required
+                        />
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        {language === 'sw' 
+                          ? 'Utapokea ombi la malipo kwenye namba hii'
+                          : 'You will receive a payment prompt on this number'
+                        }
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Shipping Address Summary */}
+                  <div className="bg-muted/50 rounded-lg p-4">
+                    <h3 className="font-medium mb-2">{language === 'sw' ? 'Anwani ya Usafirishaji' : 'Shipping To'}</h3>
+                    <p className="text-sm text-muted-foreground">
+                      {shippingAddress.fullName}<br />
+                      {shippingAddress.street}<br />
+                      {shippingAddress.district && `${shippingAddress.district}, `}{shippingAddress.region}<br />
+                      {shippingAddress.phone}
+                    </p>
+                  </div>
+
+                  <Button type="submit" className="w-full" size="lg" disabled={loading}>
+                    {loading ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        {language === 'sw' ? 'Inachakata...' : 'Processing...'}
+                      </>
+                    ) : (
+                      <>
+                        {paymentMethod === 'cod' 
+                          ? (language === 'sw' ? 'Weka Agizo' : 'Place Order')
+                          : (language === 'sw' ? 'Lipa Sasa' : 'Pay Now')
+                        }
+                        {' - '}{formatPrice(grandTotal)}
+                      </>
+                    )}
+                  </Button>
+                </form>
+              </Card>
+            )}
+          </div>
+
+          {/* Order Summary Sidebar */}
+          <div className="lg:col-span-1">
+            <Card className="p-6 sticky top-24">
+              <h2 className="text-xl font-display font-bold mb-4">
+                {language === 'sw' ? 'Muhtasari wa Agizo' : 'Order Summary'}
+              </h2>
+
+              {/* Items */}
+              <div className="space-y-3 max-h-60 overflow-y-auto">
+                {items.map((item) => (
+                  <div key={item.productId} className="flex gap-3">
+                    <div className="w-12 h-12 rounded bg-muted flex-shrink-0 overflow-hidden">
+                      {item.image && (
+                        <img src={item.image} alt={item.productName} className="w-full h-full object-cover" />
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate">{item.productName}</p>
+                      <p className="text-xs text-muted-foreground">x{item.quantity}</p>
+                    </div>
+                    <p className="text-sm font-medium">{formatPrice(item.price * item.quantity)}</p>
+                  </div>
+                ))}
+              </div>
+
+              <Separator className="my-4" />
+
+              {/* Totals */}
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">{language === 'sw' ? 'Jumla Ndogo' : 'Subtotal'}</span>
+                  <span>{formatPrice(totalPrice)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">{language === 'sw' ? 'Usafirishaji' : 'Shipping'}</span>
+                  <span>
+                    {shippingAddress.region 
+                      ? formatPrice(getShippingCost())
+                      : (language === 'sw' ? 'Chagua mkoa' : 'Select region')
+                    }
+                  </span>
+                </div>
+              </div>
+
+              <Separator className="my-4" />
+
+              <div className="flex justify-between text-lg font-bold">
+                <span>{language === 'sw' ? 'Jumla' : 'Total'}</span>
+                <span className="text-primary">{formatPrice(grandTotal)}</span>
+              </div>
+            </Card>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+};
+
+export default Checkout;

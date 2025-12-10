@@ -171,9 +171,11 @@ const Cart = () => {
                 <span className="text-primary">{formatPrice(totalPrice)}</span>
               </div>
 
-              <Button className="w-full" size="lg">
-                {language === 'sw' ? 'Endelea na Malipo' : 'Proceed to Checkout'}
-                <ArrowRight className="w-4 h-4 ml-2" />
+              <Button className="w-full" size="lg" asChild>
+                <Link to="/checkout">
+                  {language === 'sw' ? 'Endelea na Malipo' : 'Proceed to Checkout'}
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Link>
               </Button>
 
               <Button variant="outline" className="w-full mt-3" asChild>

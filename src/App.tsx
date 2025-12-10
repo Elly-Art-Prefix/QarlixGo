@@ -23,6 +23,7 @@ import SellerOrders from "./pages/seller/SellerOrders";
 import SellerSettings from "./pages/seller/SellerSettings";
 import SellerStore from "./pages/SellerStore";
 import Cart from "./pages/Cart";
+import Checkout from "./pages/Checkout";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -47,6 +48,7 @@ const App = () => (
                 <Route path="/category/:slug" element={<CategoryPage />} />
                 <Route path="/sellers" element={<Sellers />} />
                 <Route path="/cart" element={<Cart />} />
+                <Route path="/checkout" element={<Checkout />} />
                 <Route path="/dashboard" element={<BuyerDashboard />} />
                 <Route path="/seller/setup" element={<SellerSetup />} />
                 <Route path="/seller" element={<SellerDashboard />}>
