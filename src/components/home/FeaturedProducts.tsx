@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Heart, Star, ShoppingCart, ArrowRight, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { useCart } from "@/lib/cart/CartContext";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 interface Product {
   id: string;
@@ -17,11 +19,14 @@ interface Product {
   total_reviews: number;
   images: string[];
   is_featured: boolean;
-  seller: { store_name: string } | null;
+  seller_id: string;
+  seller: { id: string; store_name: string } | null;
 }
 
 export const FeaturedProducts = () => {
   const { t, language, formatCurrency } = useLanguage();
+  const { addItem } = useCart();
+  const navigate = useNavigate();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -33,8 +38,8 @@ export const FeaturedProducts = () => {
     const { data } = await supabase
       .from('products')
       .select(`
-        id, name, name_sw, price, original_price, rating, total_reviews, images, is_featured,
-        seller:sellers(store_name)
+        id, name, name_sw, price, original_price, rating, total_reviews, images, is_featured, seller_id,
+        seller:sellers(id, store_name)
       `)
       .eq('status', 'published')
       .order('total_sales', { ascending: false })
@@ -42,6 +47,22 @@ export const FeaturedProducts = () => {
 
     if (data) setProducts(data as unknown as Product[]);
     setLoading(false);
+  };
+
+  const handleAddToCart = (e: React.MouseEvent, product: Product) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    addItem({
+      productId: product.id,
+      productName: language === 'sw' && product.name_sw ? product.name_sw : product.name,
+      price: product.price,
+      image: product.images?.[0],
+      sellerId: product.seller?.id || product.seller_id,
+      sellerName: product.seller?.store_name || 'Unknown Seller'
+    });
+    
+    toast.success(language === 'sw' ? 'Imeongezwa kwenye kikapu!' : 'Added to cart!');
   };
 
   if (loading) {
@@ -139,7 +160,7 @@ export const FeaturedProducts = () => {
                   <Heart className="h-4 w-4 text-foreground" />
                 </button>
                 <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
-                  <Button size="sm" variant="hero" className="w-full">
+                  <Button size="sm" variant="hero" className="w-full" onClick={(e) => handleAddToCart(e, product)}>
                     <ShoppingCart className="h-4 w-4 mr-1" />
                     {t.featured.addToCart}
                   </Button>

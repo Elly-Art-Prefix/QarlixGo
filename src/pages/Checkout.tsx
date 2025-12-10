@@ -178,24 +178,27 @@ const Checkout = () => {
         throw new Error('Failed to create order');
       }
 
-      // Create order items
-      const orderItems = items.map(item => ({
-        order_id: order.id,
-        product_id: item.productId,
-        seller_id: item.sellerId || null,
-        quantity: item.quantity,
-        price: item.price,
-        total: item.price * item.quantity,
-        status: 'pending'
-      }));
+      // Create order items - only include items with valid seller_id
+      const validOrderItems = items
+        .filter(item => item.sellerId)
+        .map(item => ({
+          order_id: order.id,
+          product_id: item.productId,
+          seller_id: item.sellerId!,
+          quantity: item.quantity,
+          price: item.price,
+          total: item.price * item.quantity,
+          status: 'pending'
+        }));
 
-      const { error: itemsError } = await supabase
-        .from('order_items')
-        .insert(orderItems);
+      if (validOrderItems.length > 0) {
+        const { error: itemsError } = await supabase
+          .from('order_items')
+          .insert(validOrderItems);
 
-      if (itemsError) {
-        console.error('Order items error:', itemsError);
-        // Still continue even if items fail
+        if (itemsError) {
+          console.error('Order items error:', itemsError);
+        }
       }
 
       setOrderId(order.id);

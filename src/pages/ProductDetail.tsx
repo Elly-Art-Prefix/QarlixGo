@@ -8,6 +8,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import BuyerChatbot from '@/components/chat/BuyerChatbot';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { useCart } from '@/lib/cart/CartContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -37,6 +38,7 @@ interface Product {
 const ProductDetail = () => {
   const { id } = useParams();
   const { language, formatCurrency } = useLanguage();
+  const { addItem } = useCart();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
@@ -63,6 +65,18 @@ const ProductDetail = () => {
   };
 
   const handleAddToCart = () => {
+    if (!product) return;
+    
+    addItem({
+      productId: product.id,
+      productName: language === 'sw' && product.name_sw ? product.name_sw : product.name,
+      price: product.price,
+      quantity,
+      image: product.images?.[0],
+      sellerId: product.seller.id,
+      sellerName: product.seller.store_name
+    });
+    
     toast.success(language === 'sw' ? 'Imeongezwa kwenye kikapu!' : 'Added to cart!');
   };
 
