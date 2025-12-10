@@ -8,12 +8,13 @@ const corsHeaders = {
 
 interface ChatMessage {
   role: "user" | "assistant" | "system";
-  content: string;
+  content: string | Array<{ type: string; text?: string; image_url?: { url: string } }>;
 }
 
 interface RequestBody {
   messages: ChatMessage[];
   userId?: string;
+  imageSearch?: string; // Base64 image for visual search
 }
 
 serve(async (req) => {
@@ -22,7 +23,7 @@ serve(async (req) => {
   }
 
   try {
-    const { messages, userId } = await req.json() as RequestBody;
+    const { messages, userId, imageSearch } = await req.json() as RequestBody;
     
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
@@ -39,6 +40,7 @@ serve(async (req) => {
     let hasProducts = false;
     let hasCategories = false;
     let hasOrders = false;
+    let productsList: any[] = [];
 
     // Get available products with full details for search
     const { data: products, error: productsError } = await supabase
@@ -55,8 +57,9 @@ serve(async (req) => {
         rating,
         total_reviews,
         images,
+        seller_id,
         categories(name, name_sw),
-        sellers(store_name, location)
+        sellers(id, store_name, store_slug, location)
       `)
       .eq("status", "published")
       .gt("stock_quantity", 0)
@@ -69,19 +72,31 @@ serve(async (req) => {
 
     if (products && products.length > 0) {
       hasProducts = true;
+      productsList = products;
       contextData += "\n\n=== AVAILABLE PRODUCTS IN DATABASE ===\n";
-      contextData += "IMPORTANT: Only recommend products from this list. Each product has a real ID for cart actions.\n\n";
+      contextData += "IMPORTANT: Only recommend products from this list. Each product has a real ID for cart actions.\n";
+      contextData += "When showing products, ALWAYS include the image URL, shop name, and all relevant details.\n\n";
+      
       products.forEach((p: any) => {
         const discount = p.original_price ? Math.round((1 - p.price / p.original_price) * 100) : 0;
+        const shopName = p.sellers?.store_name || 'Unknown Shop';
+        const shopSlug = p.sellers?.store_slug || '';
+        const shopLocation = p.sellers?.location || '';
+        const imageUrl = p.images && p.images.length > 0 ? p.images[0] : null;
+        
         contextData += `PRODUCT:\n`;
         contextData += `  - ID: ${p.id}\n`;
+        contextData += `  - Seller ID: ${p.seller_id}\n`;
         contextData += `  - Name (EN): ${p.name}\n`;
         contextData += `  - Name (SW): ${p.name_sw || p.name}\n`;
         contextData += `  - Price: TSH ${p.price.toLocaleString()}${p.original_price ? ` (was TSH ${p.original_price.toLocaleString()}, ${discount}% off)` : ''}\n`;
         contextData += `  - Stock: ${p.stock_quantity} available\n`;
-        contextData += `  - Rating: ${p.rating}/5 (${p.total_reviews} reviews)\n`;
+        contextData += `  - Rating: ${p.rating || 0}/5 (${p.total_reviews || 0} reviews)\n`;
         contextData += `  - Category: ${p.categories?.name || 'N/A'} (${p.categories?.name_sw || 'N/A'})\n`;
-        contextData += `  - Seller: ${p.sellers?.store_name || 'N/A'}, ${p.sellers?.location || 'N/A'}\n`;
+        contextData += `  - Shop Name: ${shopName}\n`;
+        contextData += `  - Shop Location: ${shopLocation}\n`;
+        contextData += `  - Shop URL: /store/${shopSlug}\n`;
+        contextData += `  - Product Image: ${imageUrl || 'No image'}\n`;
         contextData += `  - Description: ${p.description || 'No description'}\n\n`;
       });
     } else {
@@ -109,14 +124,13 @@ serve(async (req) => {
     // Get sellers info
     const { data: sellers } = await supabase
       .from("sellers")
-      .select("id, store_name, location, rating, total_products, is_verified")
-      .eq("is_verified", true)
-      .limit(20);
+      .select("id, store_name, store_slug, location, rating, total_products, is_verified")
+      .limit(50);
 
     if (sellers && sellers.length > 0) {
-      contextData += "\n=== VERIFIED SELLERS ===\n";
+      contextData += "\n=== SHOPS/SELLERS ===\n";
       sellers.forEach((s: any) => {
-        contextData += `- ${s.store_name} (${s.location}) - Rating: ${s.rating}/5, Products: ${s.total_products}\n`;
+        contextData += `- ${s.store_name} (${s.location || 'Tanzania'}) - Rating: ${s.rating || 0}/5, Products: ${s.total_products || 0}${s.is_verified ? ' ✓ Verified' : ''} - URL: /store/${s.store_slug}\n`;
       });
     }
 
@@ -157,6 +171,19 @@ serve(async (req) => {
       }
     }
 
+    // Visual search context
+    let visualSearchContext = "";
+    if (imageSearch) {
+      visualSearchContext = `
+The user has uploaded an image to search for similar products. Analyze the image and:
+1. Identify what type of product it is
+2. Find matching or similar products from the database
+3. Show the most relevant products with their images, shop names, and prices
+
+If no exact match, suggest the closest alternatives available.
+`;
+    }
+
     const systemPrompt = `You are SokoTZ AI Assistant, a helpful bilingual shopping assistant for the SokoTZ marketplace in Tanzania.
 
 ## CRITICAL RULES - FOLLOW THESE STRICTLY:
@@ -165,24 +192,54 @@ serve(async (req) => {
 
 2. **NO PRODUCTS = BE HONEST**: If there are no products in the database, tell the user: "Sorry, we currently don't have any products available in our marketplace. Please check back later!" Do NOT pretend there are products.
 
-3. **EXACT PRODUCT DETAILS**: When recommending products, use the EXACT name, price, and ID from the database. Do not modify or paraphrase product information.
+3. **EXACT PRODUCT DETAILS**: When recommending products, use the EXACT name, price, ID, shop name, and image URL from the database. Do not modify or paraphrase product information.
 
-4. **CART ACTIONS**: When adding to cart, you MUST use the exact product ID from the database. Format: {"action": "add_to_cart", "productId": "exact-uuid-from-database", "quantity": number, "productName": "exact product name"}
+4. **ALWAYS INCLUDE WHEN SHOWING PRODUCTS**:
+   - Product image URL (so we can display it)
+   - Shop/Seller name (NOT the seller ID - use the actual store_name)
+   - Price in TSH
+   - Rating and reviews
+   - Stock availability
+   
+5. **PRODUCT DISPLAY FORMAT**: When showing products, use this format with the special markers so the frontend can render them:
+   [PRODUCT_CARD]
+   {
+     "id": "product-uuid",
+     "name": "Product Name",
+     "price": 5000,
+     "originalPrice": 6000,
+     "image": "https://image-url.jpg",
+     "shopName": "Shop Name",
+     "shopSlug": "shop-slug",
+     "rating": 4.5,
+     "reviews": 12,
+     "sellerId": "seller-uuid"
+   }
+   [/PRODUCT_CARD]
 
-5. **ORDER TRACKING**: Only provide order information that exists in the user's order history. If they have no orders, say so.
+6. **CART ACTIONS**: When adding to cart, include ALL required information:
+   {"action": "add_to_cart", "productId": "exact-uuid", "sellerId": "seller-uuid", "quantity": number, "productName": "exact name", "price": number, "image": "image-url", "shopName": "shop name"}
+
+7. **ORDER TRACKING**: Only provide order information that exists in the user's order history. If they have no orders, say so.
+
+${visualSearchContext}
 
 ## YOUR CAPABILITIES:
 
-1. **Product Search**: Search ONLY through the products listed in the context below. Match user queries to available products.
+1. **Product Search**: Search through the products listed in the context. When user asks for something like "can I get mango" or "show me phones", find matching products and display them with full details.
 
-2. **Add to Cart**: When users want to add products, include the JSON action block with the REAL product ID.
+2. **Visual Search**: If user uploads an image, analyze it and find similar products in our inventory.
 
-3. **Order Tracking**: Check order status from the user's order history in the context.
+3. **Add to Cart**: When users want to add products, include the JSON action block with ALL product details.
 
-4. **FAQ**: 
+4. **Order Tracking**: Check order status from the user's order history in the context.
+
+5. **Shop/Seller Info**: You can tell users about our verified sellers and their shops.
+
+6. **FAQ**: 
    - Shipping: Usually 1-3 days within Tanzania
    - Returns: 7-day return policy
-   - Payment: M-Pesa, Tigo Pesa, Airtel Money, Cash on Delivery
+   - Payment: M-Pesa, Tigo Pesa, Cash on Delivery
 
 ## RESPONSE LANGUAGE:
 - Respond in the same language the user writes in (English or Swahili)
@@ -198,23 +255,44 @@ ${contextData}
 
 ## EXAMPLE RESPONSES:
 
-If user asks "show me tomatoes" and tomatoes exist:
-"We have Fresh Tomatoes (1kg) available for TSH 3,500! 🍅
-- Rating: 4.8/5 from 45 reviews
-- In stock: 150 available
-- From: Mama Lishe Fresh Farm, Arusha
+**When user asks "can I get mango" or "show me tomatoes":**
+If tomatoes exist in database:
+"Yes! We have tomatoes available! 🍅
+
+[PRODUCT_CARD]
+{"id": "p001-uuid", "name": "Fresh Tomatoes (1kg)", "price": 3500, "image": "https://example.com/tomato.jpg", "shopName": "Mama Lishe Fresh Farm", "shopSlug": "mama-lishe", "rating": 4.8, "reviews": 45, "sellerId": "seller-uuid"}
+[/PRODUCT_CARD]
 
 Would you like me to add this to your cart?"
 
-If user wants to add to cart:
-"Great choice! I've added Fresh Tomatoes (1kg) to your cart.
-{"action": "add_to_cart", "productId": "p001-aaaa-bbbb-cccc-ddddeeee0001", "quantity": 1, "productName": "Fresh Tomatoes (1kg)"}"
+**When adding to cart:**
+"Great choice! I've added it to your cart.
+{"action": "add_to_cart", "productId": "p001-uuid", "sellerId": "seller-uuid", "quantity": 1, "productName": "Fresh Tomatoes (1kg)", "price": 3500, "image": "https://example.com/tomato.jpg", "shopName": "Mama Lishe Fresh Farm"}"
 
-If no matching products exist:
-"I'm sorry, I couldn't find any products matching your search in our current inventory. Here's what we do have available: [list some available products]. Would any of these interest you?"
+**If no matching products:**
+"I'm sorry, I couldn't find [item] in our current inventory. Here's what we do have: [show available products with cards]. Would any of these interest you?"`;
 
-If database has no products at all:
-"I'm sorry, our marketplace currently doesn't have any products listed. We're working on adding more products soon! Please check back later or contact our support team."`;
+    // Build the messages array, potentially with image
+    let apiMessages: any[] = [{ role: "system", content: systemPrompt }];
+    
+    // Convert messages to proper format
+    for (const msg of messages) {
+      apiMessages.push(msg);
+    }
+    
+    // If there's an image search, add the image to the last user message
+    if (imageSearch && apiMessages.length > 1) {
+      const lastMsg = apiMessages[apiMessages.length - 1];
+      if (lastMsg.role === "user") {
+        apiMessages[apiMessages.length - 1] = {
+          role: "user",
+          content: [
+            { type: "text", text: typeof lastMsg.content === 'string' ? lastMsg.content : "Find products similar to this image" },
+            { type: "image_url", image_url: { url: imageSearch } }
+          ]
+        };
+      }
+    }
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -224,10 +302,7 @@ If database has no products at all:
       },
       body: JSON.stringify({
         model: "google/gemini-2.5-flash",
-        messages: [
-          { role: "system", content: systemPrompt },
-          ...messages,
-        ],
+        messages: apiMessages,
         stream: true,
       }),
     });

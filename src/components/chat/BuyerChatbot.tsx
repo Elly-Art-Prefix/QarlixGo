@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { MessageCircle, X, Send, Loader2, ShoppingCart, Package, Search, Bot, Check } from 'lucide-react';
+import { MessageCircle, X, Send, Loader2, ShoppingCart, Package, Search, Bot, Check, Image, Camera } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -8,12 +8,30 @@ import { useAuth } from '@/lib/auth/AuthContext';
 import { useCart } from '@/lib/cart/CartContext';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { Link } from 'react-router-dom';
 
 interface CartAction {
   action: 'add_to_cart';
   productId: string;
+  sellerId: string;
   quantity: number;
   productName: string;
+  price: number;
+  image?: string;
+  shopName?: string;
+}
+
+interface ProductCard {
+  id: string;
+  name: string;
+  price: number;
+  originalPrice?: number;
+  image?: string;
+  shopName: string;
+  shopSlug?: string;
+  rating?: number;
+  reviews?: number;
+  sellerId: string;
 }
 
 interface Message {
@@ -21,20 +39,110 @@ interface Message {
   role: 'user' | 'assistant';
   content: string;
   timestamp: Date;
+  imageUrl?: string;
 }
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/buyer-assistant`;
 
+// Component to render a product card
+const ChatProductCard = ({ product, onAddToCart }: { product: ProductCard; onAddToCart: (product: ProductCard) => void }) => {
+  const { language, formatCurrency } = useLanguage();
+  
+  return (
+    <div className="bg-background border border-border rounded-lg p-3 my-2 max-w-[260px]">
+      {product.image && (
+        <Link to={`/products/${product.id}`}>
+          <img 
+            src={product.image} 
+            alt={product.name} 
+            className="w-full h-32 object-cover rounded-md mb-2 hover:opacity-90 transition-opacity"
+          />
+        </Link>
+      )}
+      <Link to={`/products/${product.id}`} className="hover:text-primary transition-colors">
+        <h4 className="font-medium text-sm line-clamp-2">{product.name}</h4>
+      </Link>
+      <Link to={`/store/${product.shopSlug}`} className="text-xs text-muted-foreground hover:text-primary transition-colors">
+        {product.shopName}
+      </Link>
+      <div className="flex items-center gap-2 mt-1">
+        <span className="font-bold text-primary text-sm">{formatCurrency(product.price)}</span>
+        {product.originalPrice && product.originalPrice > product.price && (
+          <span className="text-xs text-muted-foreground line-through">{formatCurrency(product.originalPrice)}</span>
+        )}
+      </div>
+      {product.rating !== undefined && (
+        <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+          <span className="text-marketplace-amber">★</span>
+          <span>{product.rating.toFixed(1)}</span>
+          {product.reviews !== undefined && <span>({product.reviews})</span>}
+        </div>
+      )}
+      <Button 
+        size="sm" 
+        className="w-full mt-2"
+        onClick={() => onAddToCart(product)}
+      >
+        <ShoppingCart className="w-3 h-3 mr-1" />
+        {language === 'sw' ? 'Ongeza' : 'Add to Cart'}
+      </Button>
+    </div>
+  );
+};
+
+// Parse message content to extract product cards and text
+const parseMessageContent = (content: string): { text: string; products: ProductCard[] } => {
+  const products: ProductCard[] = [];
+  let text = content;
+  
+  // Extract product cards
+  const cardRegex = /\[PRODUCT_CARD\]\s*([\s\S]*?)\s*\[\/PRODUCT_CARD\]/g;
+  let match;
+  
+  while ((match = cardRegex.exec(content)) !== null) {
+    try {
+      const productData = JSON.parse(match[1].trim());
+      products.push(productData);
+      text = text.replace(match[0], '');
+    } catch (e) {
+      console.error('Failed to parse product card:', e);
+    }
+  }
+  
+  return { text: text.trim(), products };
+};
+
 const BuyerChatbot = () => {
-  const { language } = useLanguage();
+  const { language, formatCurrency } = useLanguage();
   const { user } = useAuth();
   const { addItem } = useCart();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleAddToCartFromCard = useCallback((product: ProductCard) => {
+    addItem({
+      productId: product.id,
+      productName: product.name,
+      price: product.price,
+      quantity: 1,
+      image: product.image,
+      sellerId: product.sellerId,
+      sellerName: product.shopName,
+    });
+    
+    toast.success(
+      language === 'sw' 
+        ? `${product.name} imeongezwa kwenye kikapu!`
+        : `${product.name} added to cart!`,
+      { icon: <Check className="w-4 h-4" />, duration: 3000 }
+    );
+  }, [language, addItem]);
 
   // Parse cart action from AI response and handle it
   const handleCartAction = useCallback((content: string): string => {
@@ -46,12 +154,15 @@ const BuyerChatbot = () => {
         const action: CartAction = JSON.parse(jsonMatch[0]);
         
         if (action.action === 'add_to_cart' && action.productName) {
-          // Actually add to cart using CartContext
+          // Actually add to cart using CartContext with full details
           addItem({
             productId: action.productId,
             productName: action.productName,
-            price: 0, // Price will be fetched/updated when viewing cart
-            quantity: action.quantity,
+            price: action.price || 0,
+            quantity: action.quantity || 1,
+            image: action.image,
+            sellerId: action.sellerId,
+            sellerName: action.shopName,
           });
           
           // Show success toast for cart action
@@ -59,13 +170,10 @@ const BuyerChatbot = () => {
             language === 'sw' 
               ? `${action.productName} (${action.quantity}) imeongezwa kwenye kikapu!`
               : `${action.productName} (${action.quantity}) added to cart!`,
-            {
-              icon: <Check className="w-4 h-4" />,
-              duration: 3000,
-            }
+            { icon: <Check className="w-4 h-4" />, duration: 3000 }
           );
           
-          // Remove the JSON from the displayed message and add a friendly confirmation
+          // Remove the JSON from the displayed message
           const cleanedContent = content
             .replace(jsonMatch[0], '')
             .trim();
@@ -77,7 +185,6 @@ const BuyerChatbot = () => {
           return cleanedContent ? `${cleanedContent}\n\n${confirmationMsg}` : confirmationMsg;
         }
       } catch (e) {
-        // JSON parse failed, return original content
         console.log('Failed to parse cart action:', e);
       }
     }
@@ -85,15 +192,44 @@ const BuyerChatbot = () => {
     return content;
   }, [language, addItem]);
 
+  // Handle image upload for visual search
+  const handleImageUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    if (!file.type.startsWith('image/')) {
+      toast.error(language === 'sw' ? 'Tafadhali pakia picha tu' : 'Please upload an image file');
+      return;
+    }
+    
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error(language === 'sw' ? 'Picha ni kubwa sana (max 5MB)' : 'Image too large (max 5MB)');
+      return;
+    }
+    
+    const reader = new FileReader();
+    reader.onload = () => {
+      setSelectedImage(reader.result as string);
+      setInput(language === 'sw' ? 'Tafuta bidhaa zinazofanana na picha hii' : 'Find products similar to this image');
+    };
+    reader.readAsDataURL(file);
+  }, [language]);
+
+  const clearSelectedImage = useCallback(() => {
+    setSelectedImage(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  }, []);
+
   useEffect(() => {
     if (isOpen && messages.length === 0) {
-      // Add welcome message
       const welcomeMessage: Message = {
         id: 'welcome',
         role: 'assistant',
         content: language === 'sw' 
-          ? 'Habari! 👋 Mimi ni SokoTZ AI Assistant. Ninaweza kukusaidia kutafuta bidhaa, kuongeza kwenye kikapu, au kufuatilia maagizo yako. Unahitaji msaada gani leo?'
-          : "Hello! 👋 I'm SokoTZ AI Assistant. I can help you find products, add items to your cart, or track your orders. What can I help you with today?",
+          ? 'Habari! 👋 Mimi ni SokoTZ AI Assistant. Ninaweza kukusaidia:\n\n🔍 Kutafuta bidhaa (mfano: "nipatie maembe")\n📷 Tafuta kwa picha - pakia picha kupata bidhaa zinazofanana\n🛒 Kuongeza bidhaa kwenye kikapu\n📦 Kufuatilia maagizo yako\n\nUnahitaji msaada gani leo?'
+          : "Hello! 👋 I'm SokoTZ AI Assistant. I can help you:\n\n🔍 Search products (e.g., \"can I get mangoes\")\n📷 Visual search - upload an image to find similar products\n🛒 Add items to your cart\n📦 Track your orders\n\nWhat can I help you with today?",
         timestamp: new Date(),
       };
       setMessages([welcomeMessage]);
@@ -113,17 +249,21 @@ const BuyerChatbot = () => {
   }, [isOpen]);
 
   const sendMessage = async () => {
-    if (!input.trim() || isLoading) return;
+    if ((!input.trim() && !selectedImage) || isLoading) return;
 
     const userMessage: Message = {
       id: Date.now().toString(),
       role: 'user',
-      content: input.trim(),
+      content: input.trim() || (language === 'sw' ? 'Tafuta bidhaa zinazofanana na picha hii' : 'Find products similar to this image'),
       timestamp: new Date(),
+      imageUrl: selectedImage || undefined,
     };
 
     setMessages(prev => [...prev, userMessage]);
+    const currentInput = input;
+    const currentImage = selectedImage;
     setInput('');
+    clearSelectedImage();
     setIsLoading(true);
 
     let assistantContent = '';
@@ -139,8 +279,9 @@ const BuyerChatbot = () => {
           messages: messages.filter(m => m.id !== 'welcome').map(m => ({
             role: m.role,
             content: m.content,
-          })).concat([{ role: 'user', content: input.trim() }]),
+          })).concat([{ role: 'user', content: currentInput.trim() || 'Find products similar to this image' }]),
           userId: user?.id,
+          imageSearch: currentImage || undefined,
         }),
       });
 
@@ -248,12 +389,43 @@ const BuyerChatbot = () => {
 
   const quickActions = [
     { icon: Search, label: language === 'sw' ? 'Tafuta bidhaa' : 'Search products', query: language === 'sw' ? 'Nataka kutafuta bidhaa' : 'I want to search for products' },
+    { icon: Camera, label: language === 'sw' ? 'Tafuta kwa picha' : 'Visual search', action: () => fileInputRef.current?.click() },
     { icon: Package, label: language === 'sw' ? 'Fuatilia agizo' : 'Track order', query: language === 'sw' ? 'Agizo langu liko wapi?' : 'Where is my order?' },
-    { icon: ShoppingCart, label: language === 'sw' ? 'Msaada wa checkout' : 'Checkout help', query: language === 'sw' ? 'Nisaidie na checkout' : 'Help me with checkout' },
   ];
+
+  // Render message content with product cards
+  const renderMessageContent = (content: string) => {
+    const { text, products } = parseMessageContent(content);
+    
+    return (
+      <>
+        <p className="whitespace-pre-wrap">{text}</p>
+        {products.length > 0 && (
+          <div className="flex flex-wrap gap-2 mt-2">
+            {products.map((product, idx) => (
+              <ChatProductCard 
+                key={`${product.id}-${idx}`} 
+                product={product} 
+                onAddToCart={handleAddToCartFromCard}
+              />
+            ))}
+          </div>
+        )}
+      </>
+    );
+  };
 
   return (
     <>
+      {/* Hidden file input for image upload */}
+      <input
+        type="file"
+        ref={fileInputRef}
+        className="hidden"
+        accept="image/*"
+        onChange={handleImageUpload}
+      />
+
       {/* Chat Button with Pulse Animation */}
       <button
         onClick={() => setIsOpen(true)}
@@ -263,7 +435,6 @@ const BuyerChatbot = () => {
         )}
         aria-label="Open chat"
       >
-        {/* Pulse rings */}
         <span className="absolute w-full h-full rounded-full bg-primary animate-ping opacity-30" />
         <span className="absolute w-full h-full rounded-full bg-primary animate-pulse opacity-20" style={{ animationDelay: '0.5s' }} />
         <MessageCircle className="w-6 h-6 relative z-10" />
@@ -281,7 +452,7 @@ const BuyerChatbot = () => {
               <div>
                 <h3 className="font-semibold">SokoTZ Assistant</h3>
                 <p className="text-xs opacity-80">
-                  {language === 'sw' ? 'Mtandaoni sasa' : 'Online now'}
+                  {language === 'sw' ? 'Mtandaoni sasa • Tafuta kwa picha' : 'Online • Visual search enabled'}
                 </p>
               </div>
             </div>
@@ -312,7 +483,18 @@ const BuyerChatbot = () => {
                         : 'bg-muted text-foreground rounded-bl-md'
                     )}
                   >
-                    <p className="whitespace-pre-wrap">{message.content}</p>
+                    {/* Show uploaded image if present */}
+                    {message.imageUrl && (
+                      <img 
+                        src={message.imageUrl} 
+                        alt="Uploaded" 
+                        className="w-full max-w-[200px] h-auto rounded-lg mb-2"
+                      />
+                    )}
+                    {message.role === 'assistant' 
+                      ? renderMessageContent(message.content)
+                      : <p className="whitespace-pre-wrap">{message.content}</p>
+                    }
                   </div>
                 </div>
               ))}
@@ -322,7 +504,7 @@ const BuyerChatbot = () => {
                     <div className="flex items-center gap-2">
                       <Loader2 className="w-4 h-4 animate-spin text-primary" />
                       <span className="text-sm text-muted-foreground">
-                        {language === 'sw' ? 'Inafikiri...' : 'Thinking...'}
+                        {language === 'sw' ? 'Inatafuta...' : 'Searching...'}
                       </span>
                     </div>
                   </div>
@@ -330,6 +512,28 @@ const BuyerChatbot = () => {
               )}
             </div>
           </ScrollArea>
+
+          {/* Selected Image Preview */}
+          {selectedImage && (
+            <div className="px-4 py-2 border-t border-border">
+              <div className="relative inline-block">
+                <img 
+                  src={selectedImage} 
+                  alt="Selected" 
+                  className="h-16 w-auto rounded-lg object-cover"
+                />
+                <button 
+                  onClick={clearSelectedImage}
+                  className="absolute -top-2 -right-2 w-5 h-5 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center text-xs"
+                >
+                  ×
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">
+                {language === 'sw' ? 'Picha iliyochaguliwa kwa utafutaji' : 'Image selected for visual search'}
+              </p>
+            </div>
+          )}
 
           {/* Quick Actions */}
           {messages.length <= 1 && (
@@ -341,8 +545,12 @@ const BuyerChatbot = () => {
                     <button
                       key={i}
                       onClick={() => {
-                        setInput(action.query);
-                        setTimeout(() => sendMessage(), 100);
+                        if (action.action) {
+                          action.action();
+                        } else if (action.query) {
+                          setInput(action.query);
+                          setTimeout(() => sendMessage(), 100);
+                        }
                       }}
                       className="flex items-center gap-1.5 px-3 py-1.5 bg-secondary hover:bg-secondary/80 text-secondary-foreground rounded-full text-xs transition-colors"
                     >
@@ -364,15 +572,25 @@ const BuyerChatbot = () => {
               }}
               className="flex gap-2"
             >
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={() => fileInputRef.current?.click()}
+                className="shrink-0"
+                title={language === 'sw' ? 'Pakia picha' : 'Upload image'}
+              >
+                <Image className="w-4 h-4" />
+              </Button>
               <Input
                 ref={inputRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder={language === 'sw' ? 'Andika ujumbe...' : 'Type a message...'}
+                placeholder={language === 'sw' ? 'Andika au pakia picha...' : 'Type or upload image...'}
                 className="flex-1"
                 disabled={isLoading}
               />
-              <Button type="submit" size="icon" disabled={!input.trim() || isLoading}>
+              <Button type="submit" size="icon" disabled={(!input.trim() && !selectedImage) || isLoading}>
                 {isLoading ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
