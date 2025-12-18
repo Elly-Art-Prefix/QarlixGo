@@ -212,7 +212,11 @@ const BuyerDashboard = () => {
             ) : (
               <div className="space-y-3">
                 {orders.map(order => (
-                  <div key={order.id} className="flex items-center justify-between p-4 rounded-lg bg-secondary/50 hover:bg-secondary/80 transition-colors">
+                  <Link 
+                    key={order.id} 
+                    to={`/order/${order.id}`}
+                    className="flex items-center justify-between p-4 rounded-lg bg-secondary/50 hover:bg-secondary/80 transition-colors cursor-pointer"
+                  >
                     <div className="flex items-center gap-4">
                       <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
                         <Package className="h-5 w-5 text-primary" />
@@ -228,7 +232,7 @@ const BuyerDashboard = () => {
                         {getStatusBadge(order.status)}
                       </div>
                     </div>
-                  </div>
+                  </Link>
                 ))}
               </div>
             )}

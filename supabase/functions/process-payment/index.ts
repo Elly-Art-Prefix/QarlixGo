@@ -24,11 +24,74 @@ Deno.serve(async (req) => {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
+    // Extract user from JWT token (now required since verify_jwt = true)
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      console.error('No authorization header provided');
+      return new Response(
+        JSON.stringify({ success: false, error: 'Unauthorized' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Create client with user's JWT to verify identity
+    const supabaseUser = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, {
+      global: { headers: { Authorization: authHeader } }
+    });
+
+    const { data: { user }, error: userError } = await supabaseUser.auth.getUser();
+    if (userError || !user) {
+      console.error('User verification failed:', userError);
+      return new Response(
+        JSON.stringify({ success: false, error: 'Unauthorized' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    console.log(`Authenticated user: ${user.id}`);
+
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     const { orderId, amount, paymentMethod, phoneNumber, customerName, customerEmail }: PaymentRequest = await req.json();
 
+    // Input validation
+    if (!orderId || typeof orderId !== 'string') {
+      throw new Error('Invalid order ID');
+    }
+    if (!amount || typeof amount !== 'number' || amount <= 0) {
+      throw new Error('Invalid amount');
+    }
+    if (!paymentMethod || !['mpesa', 'tigopesa', 'cod', 'test'].includes(paymentMethod)) {
+      throw new Error('Invalid payment method');
+    }
+
     console.log(`Processing payment for order ${orderId}, method: ${paymentMethod}, amount: ${amount}`);
+
+    // CRITICAL: Verify the order belongs to the authenticated user
+    const { data: order, error: orderError } = await supabase
+      .from('orders')
+      .select('id, buyer_id, total, status')
+      .eq('id', orderId)
+      .single();
+
+    if (orderError || !order) {
+      console.error('Order not found:', orderError);
+      throw new Error('Order not found');
+    }
+
+    if (order.buyer_id !== user.id) {
+      console.error(`User ${user.id} attempted to pay for order owned by ${order.buyer_id}`);
+      return new Response(
+        JSON.stringify({ success: false, error: 'Unauthorized: You cannot pay for this order' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Verify the amount matches the order total (prevent price manipulation)
+    if (Math.abs(order.total - amount) > 1) { // Allow 1 TZS tolerance for rounding
+      console.error(`Amount mismatch: requested ${amount}, order total ${order.total}`);
+      throw new Error('Payment amount does not match order total');
+    }
 
     // Handle Cash on Delivery
     if (paymentMethod === 'cod') {

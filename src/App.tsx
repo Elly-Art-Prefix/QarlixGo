@@ -15,6 +15,7 @@ import Categories from "./pages/Categories";
 import CategoryPage from "./pages/CategoryPage";
 import Sellers from "./pages/Sellers";
 import BuyerDashboard from "./pages/BuyerDashboard";
+import OrderTracking from "./pages/OrderTracking";
 import SellerDashboard from "./pages/seller/SellerDashboard";
 import SellerSetup from "./pages/seller/SellerSetup";
 import SellerProducts from "./pages/seller/SellerProducts";
@@ -50,6 +51,8 @@ const App = () => (
                 <Route path="/cart" element={<Cart />} />
                 <Route path="/checkout" element={<Checkout />} />
                 <Route path="/dashboard" element={<BuyerDashboard />} />
+                <Route path="/order/:orderId" element={<OrderTracking />} />
+                <Route path="/track-order" element={<OrderTracking />} />
                 <Route path="/seller/setup" element={<SellerSetup />} />
                 <Route path="/seller" element={<SellerDashboard />}>
                   <Route path="products" element={<SellerProducts />} />
