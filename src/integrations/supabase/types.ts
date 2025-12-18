@@ -14,6 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_emails: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           color: string | null
@@ -445,6 +463,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_admin_email: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
       account_type: "buyer" | "seller"
