@@ -8,7 +8,7 @@ const corsHeaders = {
 interface PaymentRequest {
   orderId: string;
   amount: number;
-  paymentMethod: 'mpesa' | 'tigopesa' | 'cod';
+  paymentMethod: 'mpesa' | 'tigopesa' | 'cod' | 'test';
   phoneNumber?: string;
   customerName: string;
   customerEmail?: string;
@@ -23,8 +23,6 @@ Deno.serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const clickpesaApiKey = Deno.env.get('CLICKPESA_API_KEY');
-    const clickpesaSecretKey = Deno.env.get('CLICKPESA_SECRET_KEY');
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
@@ -34,7 +32,6 @@ Deno.serve(async (req) => {
 
     // Handle Cash on Delivery
     if (paymentMethod === 'cod') {
-      // Update order payment status to pending (will be paid on delivery)
       const { error: updateError } = await supabase
         .from('orders')
         .update({ 
@@ -59,80 +56,57 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Handle Mobile Money (M-Pesa / Tigo Pesa) via ClickPesa
-    if (!clickpesaApiKey || !clickpesaSecretKey) {
-      console.error('ClickPesa credentials not configured');
-      throw new Error('Payment gateway not configured');
-    }
+    // Handle Test/Simulated Payments (for development)
+    if (paymentMethod === 'mpesa' || paymentMethod === 'tigopesa' || paymentMethod === 'test') {
+      console.log('Processing simulated mobile money payment...');
+      
+      // Generate a test transaction reference
+      const testReference = `TEST-${Date.now()}-${Math.random().toString(36).substring(7).toUpperCase()}`;
+      
+      // Simulate payment processing delay
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // Update order with simulated successful payment
+      const { error: updateError } = await supabase
+        .from('orders')
+        .update({ 
+          payment_status: 'paid',
+          payment_method: paymentMethod,
+          status: 'confirmed',
+          notes: `Test Payment Reference: ${testReference}`
+        })
+        .eq('id', orderId);
 
-    if (!phoneNumber) {
-      throw new Error('Phone number required for mobile money payment');
-    }
-
-    // Format phone number for ClickPesa (255XXXXXXXXX format)
-    const formattedPhone = phoneNumber.replace(/^0/, '255').replace(/^\+/, '');
-
-    // Determine provider based on payment method
-    const provider = paymentMethod === 'mpesa' ? 'MPESA' : 'TIGOPESA';
-
-    // Create ClickPesa payment request
-    const clickpesaPayload = {
-      amount: Math.round(amount),
-      currency: 'TZS',
-      phone_number: formattedPhone,
-      provider: provider,
-      reference: orderId,
-      description: `Payment for order ${orderId}`,
-      callback_url: `${supabaseUrl}/functions/v1/payment-webhook`,
-      customer: {
-        name: customerName,
-        email: customerEmail || undefined
+      if (updateError) {
+        console.error('Error updating order:', updateError);
+        throw new Error('Failed to update order status');
       }
-    };
 
-    console.log('Sending payment request to ClickPesa:', JSON.stringify(clickpesaPayload));
+      // Also update order items status
+      const { error: itemsError } = await supabase
+        .from('order_items')
+        .update({ status: 'confirmed' })
+        .eq('order_id', orderId);
 
-    const clickpesaResponse = await fetch('https://api.clickpesa.com/v1/payments/collect', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${clickpesaApiKey}`,
-        'X-API-Secret': clickpesaSecretKey
-      },
-      body: JSON.stringify(clickpesaPayload)
-    });
+      if (itemsError) {
+        console.error('Error updating order items:', itemsError);
+      }
 
-    const clickpesaData = await clickpesaResponse.json();
-    console.log('ClickPesa response:', JSON.stringify(clickpesaData));
+      console.log(`Simulated payment successful. Reference: ${testReference}`);
 
-    if (!clickpesaResponse.ok) {
-      console.error('ClickPesa error:', clickpesaData);
-      throw new Error(clickpesaData.message || 'Payment initiation failed');
+      return new Response(
+        JSON.stringify({ 
+          success: true, 
+          message: '✅ Test payment successful! (Simulated - no real charges)',
+          paymentMethod,
+          reference: testReference,
+          isTestMode: true
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
-    // Update order with payment reference
-    const { error: updateError } = await supabase
-      .from('orders')
-      .update({ 
-        payment_status: 'processing',
-        payment_method: paymentMethod,
-        notes: `ClickPesa Reference: ${clickpesaData.reference || clickpesaData.id}`
-      })
-      .eq('id', orderId);
-
-    if (updateError) {
-      console.error('Error updating order:', updateError);
-    }
-
-    return new Response(
-      JSON.stringify({ 
-        success: true, 
-        message: 'Payment initiated. Please check your phone to complete the payment.',
-        paymentMethod,
-        reference: clickpesaData.reference || clickpesaData.id
-      }),
-      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+    throw new Error('Invalid payment method');
 
   } catch (error) {
     console.error('Payment processing error:', error);
