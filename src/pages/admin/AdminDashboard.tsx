@@ -1,0 +1,123 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate, Outlet, useLocation } from 'react-router-dom';
+import { 
+  LayoutDashboard, Users, Store, Package, ShoppingCart, 
+  BarChart3, Settings, LogOut, Menu, X, Shield, UserPlus
+} from 'lucide-react';
+import { useAuth } from '@/lib/auth/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
+
+const AdminDashboard: React.FC = () => {
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+
+  useEffect(() => {
+    const checkAdminRole = async () => {
+      if (!user) {
+        navigate('/auth/login');
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', user.id)
+        .eq('role', 'admin')
+        .maybeSingle();
+
+      if (error || !data) {
+        toast.error('Access denied. Admin privileges required.');
+        navigate('/');
+        return;
+      }
+
+      setIsAdmin(true);
+    };
+
+    checkAdminRole();
+  }, [user, navigate]);
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate('/');
+  };
+
+  const navItems = [
+    { icon: LayoutDashboard, label: 'Overview', path: '/admin' },
+    { icon: Users, label: 'Users', path: '/admin/users' },
+    { icon: Store, label: 'Sellers', path: '/admin/sellers' },
+    { icon: Package, label: 'Products', path: '/admin/products' },
+    { icon: ShoppingCart, label: 'Orders', path: '/admin/orders' },
+    { icon: BarChart3, label: 'Analytics', path: '/admin/analytics' },
+    { icon: UserPlus, label: 'Admin Emails', path: '/admin/emails' },
+    { icon: Settings, label: 'Settings', path: '/admin/settings' },
+  ];
+
+  if (isAdmin === null) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex bg-muted/30">
+      {/* Sidebar */}
+      <aside className={`${sidebarOpen ? 'w-64' : 'w-16'} bg-card border-r border-border transition-all duration-300 flex flex-col`}>
+        <div className="p-4 border-b border-border flex items-center justify-between">
+          {sidebarOpen && (
+            <div className="flex items-center gap-2">
+              <Shield className="h-6 w-6 text-primary" />
+              <span className="font-bold text-lg">Admin Panel</span>
+            </div>
+          )}
+          <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(!sidebarOpen)}>
+            {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </Button>
+        </div>
+
+        <nav className="flex-1 p-2 space-y-1">
+          {navItems.map((item) => {
+            const isActive = location.pathname === item.path || 
+              (item.path !== '/admin' && location.pathname.startsWith(item.path));
+            return (
+              <Button
+                key={item.path}
+                variant={isActive ? 'secondary' : 'ghost'}
+                className={`w-full justify-start ${!sidebarOpen && 'justify-center px-2'}`}
+                onClick={() => navigate(item.path)}
+              >
+                <item.icon className="h-5 w-5" />
+                {sidebarOpen && <span className="ml-2">{item.label}</span>}
+              </Button>
+            );
+          })}
+        </nav>
+
+        <div className="p-2 border-t border-border">
+          <Button
+            variant="ghost"
+            className={`w-full justify-start text-destructive hover:text-destructive ${!sidebarOpen && 'justify-center px-2'}`}
+            onClick={handleSignOut}
+          >
+            <LogOut className="h-5 w-5" />
+            {sidebarOpen && <span className="ml-2">Sign Out</span>}
+          </Button>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 overflow-auto">
+        <Outlet />
+      </main>
+    </div>
+  );
+};
+
+export default AdminDashboard;
