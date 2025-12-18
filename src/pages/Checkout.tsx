@@ -440,6 +440,14 @@ const Checkout = () => {
                   <CreditCard className="w-5 h-5 text-primary" />
                   {language === 'sw' ? 'Njia ya Malipo' : 'Payment Method'}
                 </h2>
+                
+                {/* Test Mode Banner */}
+                <div className="mb-6 p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg">
+                  <p className="text-sm text-amber-600 dark:text-amber-400 font-medium">
+                    🧪 {language === 'sw' ? 'Hali ya Majaribio - Hakuna malipo halisi yatakayofanywa' : 'Test Mode - No real payments will be processed'}
+                  </p>
+                </div>
+
                 <form onSubmit={handlePaymentSubmit} className="space-y-6">
                   <RadioGroup value={paymentMethod} onValueChange={(v) => setPaymentMethod(v as any)}>
                     {/* M-Pesa */}
