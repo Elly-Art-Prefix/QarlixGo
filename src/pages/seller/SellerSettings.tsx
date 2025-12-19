@@ -2,14 +2,16 @@ import { useState, useEffect } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { z } from 'zod';
 import { 
-  Store, MapPin, Phone, Mail, Upload, Save, Eye, 
-  Globe, Image as ImageIcon, FileText, ExternalLink 
+  Store, MapPin, Phone, Upload, Save, Eye, 
+  Globe, Image as ImageIcon, FileText, ExternalLink,
+  CreditCard, Building, MessageCircle, Package
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -31,6 +33,12 @@ interface Seller {
   total_reviews: number;
   total_products: number;
   total_sales: number;
+  mpesa_number: string | null;
+  bank_name: string | null;
+  bank_account_number: string | null;
+  bank_account_name: string | null;
+  whatsapp_number: string | null;
+  accepts_pickup: boolean | null;
 }
 
 const settingsSchema = z.object({
@@ -39,6 +47,12 @@ const settingsSchema = z.object({
   phone: z.string().min(9).max(15),
   description: z.string().max(500).optional(),
   descriptionSw: z.string().max(500).optional(),
+  mpesaNumber: z.string().max(15).optional(),
+  bankName: z.string().max(100).optional(),
+  bankAccountNumber: z.string().max(30).optional(),
+  bankAccountName: z.string().max(100).optional(),
+  whatsappNumber: z.string().max(15).optional(),
+  acceptsPickup: z.boolean().optional(),
 });
 
 const SellerSettings = () => {
@@ -58,6 +72,14 @@ const SellerSettings = () => {
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [bannerFile, setBannerFile] = useState<File | null>(null);
   const [bannerPreview, setBannerPreview] = useState<string | null>(null);
+  
+  // Payment info state
+  const [mpesaNumber, setMpesaNumber] = useState('');
+  const [bankName, setBankName] = useState('');
+  const [bankAccountNumber, setBankAccountNumber] = useState('');
+  const [bankAccountName, setBankAccountName] = useState('');
+  const [whatsappNumber, setWhatsappNumber] = useState('');
+  const [acceptsPickup, setAcceptsPickup] = useState(false);
 
   useEffect(() => {
     if (initialSeller) {
@@ -81,6 +103,13 @@ const SellerSettings = () => {
       setDescriptionSw(data.description_sw || '');
       setLogoPreview(data.logo_url);
       setBannerPreview(data.banner_url);
+      // Payment info
+      setMpesaNumber(data.mpesa_number || '');
+      setBankName(data.bank_name || '');
+      setBankAccountNumber(data.bank_account_number || '');
+      setBankAccountName(data.bank_account_name || '');
+      setWhatsappNumber(data.whatsapp_number || '');
+      setAcceptsPickup(data.accepts_pickup || false);
     }
   };
 
@@ -191,6 +220,12 @@ const SellerSettings = () => {
         description_sw: descriptionSw,
         logo_url: logoUrl,
         banner_url: bannerUrl,
+        mpesa_number: mpesaNumber || null,
+        bank_name: bankName || null,
+        bank_account_number: bankAccountNumber || null,
+        bank_account_name: bankAccountName || null,
+        whatsapp_number: whatsappNumber || null,
+        accepts_pickup: acceptsPickup,
       })
       .eq('id', seller.id);
 
@@ -236,10 +271,14 @@ const SellerSettings = () => {
       </div>
 
       <Tabs defaultValue="general" className="space-y-6">
-        <TabsList>
+        <TabsList className="flex-wrap">
           <TabsTrigger value="general">
             <Store className="h-4 w-4 mr-2" />
             {language === 'sw' ? 'Jumla' : 'General'}
+          </TabsTrigger>
+          <TabsTrigger value="payment">
+            <CreditCard className="h-4 w-4 mr-2" />
+            {language === 'sw' ? 'Malipo' : 'Payment'}
           </TabsTrigger>
           <TabsTrigger value="branding">
             <ImageIcon className="h-4 w-4 mr-2" />
@@ -311,6 +350,120 @@ const SellerSettings = () => {
                     maxLength={15}
                   />
                 </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Payment Tab */}
+        <TabsContent value="payment">
+          <Card>
+            <CardHeader>
+              <CardTitle>{language === 'sw' ? 'Taarifa za Malipo' : 'Payment Information'}</CardTitle>
+              <CardDescription>
+                {language === 'sw' 
+                  ? 'Weka taarifa za malipo ili wateja walipe moja kwa moja' 
+                  : 'Add your payment details so customers can pay you directly'}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {/* M-Pesa */}
+              <div className="space-y-2">
+                <Label htmlFor="mpesaNumber">{language === 'sw' ? 'Namba ya M-Pesa' : 'M-Pesa Number'}</Label>
+                <div className="relative">
+                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="mpesaNumber"
+                    type="tel"
+                    value={mpesaNumber}
+                    onChange={(e) => setMpesaNumber(e.target.value)}
+                    className="pl-10"
+                    placeholder="0712 345 678"
+                    maxLength={15}
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {language === 'sw' ? 'Wateja watatuma pesa kwa namba hii' : 'Customers will send money to this number'}
+                </p>
+              </div>
+
+              {/* WhatsApp */}
+              <div className="space-y-2">
+                <Label htmlFor="whatsappNumber">{language === 'sw' ? 'Namba ya WhatsApp' : 'WhatsApp Number'}</Label>
+                <div className="relative">
+                  <MessageCircle className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="whatsappNumber"
+                    type="tel"
+                    value={whatsappNumber}
+                    onChange={(e) => setWhatsappNumber(e.target.value)}
+                    className="pl-10"
+                    placeholder="255712345678"
+                    maxLength={15}
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {language === 'sw' ? 'Kwa mazungumzo na wateja (format: 255...)'  : 'For customer communication (format: 255...)'}
+                </p>
+              </div>
+
+              {/* Bank Details */}
+              <div className="space-y-4 pt-4 border-t">
+                <h3 className="font-medium flex items-center gap-2">
+                  <Building className="h-4 w-4" />
+                  {language === 'sw' ? 'Taarifa za Benki' : 'Bank Details'}
+                </h3>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="bankName">{language === 'sw' ? 'Jina la Benki' : 'Bank Name'}</Label>
+                  <Input
+                    id="bankName"
+                    value={bankName}
+                    onChange={(e) => setBankName(e.target.value)}
+                    placeholder="CRDB, NMB, etc."
+                    maxLength={100}
+                  />
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="bankAccountNumber">{language === 'sw' ? 'Namba ya Akaunti' : 'Account Number'}</Label>
+                    <Input
+                      id="bankAccountNumber"
+                      value={bankAccountNumber}
+                      onChange={(e) => setBankAccountNumber(e.target.value)}
+                      maxLength={30}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="bankAccountName">{language === 'sw' ? 'Jina la Akaunti' : 'Account Name'}</Label>
+                    <Input
+                      id="bankAccountName"
+                      value={bankAccountName}
+                      onChange={(e) => setBankAccountName(e.target.value)}
+                      maxLength={100}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Pickup Option */}
+              <div className="flex items-center justify-between pt-4 border-t">
+                <div className="space-y-1">
+                  <Label className="flex items-center gap-2">
+                    <Package className="h-4 w-4" />
+                    {language === 'sw' ? 'Kubali Kuchukua Dukani' : 'Accept Store Pickup'}
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    {language === 'sw' 
+                      ? 'Wateja wanaweza kuchukua bidhaa dukani na kulipa' 
+                      : 'Customers can pick up items at your location and pay there'}
+                  </p>
+                </div>
+                <Switch
+                  checked={acceptsPickup}
+                  onCheckedChange={setAcceptsPickup}
+                />
               </div>
             </CardContent>
           </Card>

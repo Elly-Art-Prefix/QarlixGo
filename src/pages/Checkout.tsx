@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft, MapPin, Phone, User, Mail, CreditCard, Truck, Loader2, Check, Smartphone } from 'lucide-react';
+import { ArrowLeft, MapPin, Phone, User, Mail, CreditCard, Truck, Loader2, Check, Smartphone, MessageCircle, Building, Package } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { Button } from '@/components/ui/button';
@@ -50,9 +50,25 @@ const Checkout = () => {
   
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState<'shipping' | 'payment' | 'confirmation'>('shipping');
-  const [paymentMethod, setPaymentMethod] = useState<'mpesa' | 'tigopesa' | 'cod'>('mpesa');
+  const [paymentMethod, setPaymentMethod] = useState<'direct' | 'whatsapp' | 'bank' | 'pickup' | 'cod'>('direct');
   const [paymentPhone, setPaymentPhone] = useState('');
   const [orderId, setOrderId] = useState<string | null>(null);
+  const [orderNumber, setOrderNumber] = useState<string>('');
+  
+  // Store seller info for confirmation page
+  interface SellerPaymentInfo {
+    id: string;
+    store_name: string;
+    mpesa_number: string | null;
+    whatsapp_number: string | null;
+    bank_name: string | null;
+    bank_account_number: string | null;
+    bank_account_name: string | null;
+    accepts_pickup: boolean | null;
+    location: string | null;
+    phone: string | null;
+  }
+  const [sellerPaymentInfo, setSellerPaymentInfo] = useState<SellerPaymentInfo[]>([]);
   
   const [shippingAddress, setShippingAddress] = useState<ShippingAddress>({
     fullName: '',
@@ -136,23 +152,19 @@ const Checkout = () => {
       return;
     }
 
-    if ((paymentMethod === 'mpesa' || paymentMethod === 'tigopesa') && !paymentPhone) {
-      toast.error(language === 'sw' ? 'Tafadhali weka namba ya simu' : 'Please enter phone number');
-      return;
-    }
-
     setLoading(true);
 
     try {
       // Create order
-      const orderNumber = generateOrderNumber();
+      const newOrderNumber = generateOrderNumber();
+      setOrderNumber(newOrderNumber);
       const shippingCost = getShippingCost();
 
       const { data: order, error: orderError } = await supabase
         .from('orders')
         .insert({
           buyer_id: user.id,
-          order_number: orderNumber,
+          order_number: newOrderNumber,
           subtotal: totalPrice,
           shipping_cost: shippingCost,
           total: grandTotal,
@@ -203,36 +215,37 @@ const Checkout = () => {
 
       setOrderId(order.id);
 
-      // Process payment
-      const { data: paymentResult, error: paymentError } = await supabase.functions.invoke('process-payment', {
-        body: {
-          orderId: order.id,
-          amount: grandTotal,
-          paymentMethod,
-          phoneNumber: paymentPhone,
-          customerName: shippingAddress.fullName,
-          customerEmail: shippingAddress.email
+      // Fetch seller payment info for all sellers in the order
+      const sellerIds = [...new Set(items.filter(i => i.sellerId).map(i => i.sellerId!))];
+      if (sellerIds.length > 0) {
+        const { data: sellers } = await supabase
+          .from('sellers')
+          .select('id, store_name, mpesa_number, whatsapp_number, bank_name, bank_account_number, bank_account_name, accepts_pickup, location, phone')
+          .in('id', sellerIds);
+        
+        if (sellers) {
+          setSellerPaymentInfo(sellers);
         }
-      });
-
-      if (paymentError) {
-        console.error('Payment error:', paymentError);
-        throw new Error('Payment processing failed');
       }
 
-      if (!paymentResult.success) {
-        throw new Error(paymentResult.error || 'Payment failed');
+      // Update order status based on payment method
+      const { error: updateError } = await supabase
+        .from('orders')
+        .update({
+          status: 'confirmed',
+          payment_status: paymentMethod === 'cod' ? 'pending_cod' : 'pending_direct'
+        })
+        .eq('id', order.id);
+
+      if (updateError) {
+        console.error('Order update error:', updateError);
       }
 
       // Clear cart and show confirmation
       clearCart();
       setStep('confirmation');
 
-      if (paymentMethod === 'cod') {
-        toast.success(language === 'sw' ? 'Agizo limewekwa! Lipa wakati wa kupokea.' : 'Order placed! Pay on delivery.');
-      } else {
-        toast.success(language === 'sw' ? 'Malipo yameanzishwa. Angalia simu yako.' : 'Payment initiated. Check your phone.');
-      }
+      toast.success(language === 'sw' ? 'Agizo limewekwa!' : 'Order placed successfully!');
 
     } catch (error) {
       console.error('Checkout error:', error);
@@ -246,20 +259,142 @@ const Checkout = () => {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
-        <main className="container mx-auto px-4 py-16">
-          <Card className="max-w-lg mx-auto p-8 text-center">
-            <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
-              <Check className="w-10 h-10 text-primary" />
+        <main className="container mx-auto px-4 py-8 md:py-16">
+          <Card className="max-w-2xl mx-auto p-6 md:p-8">
+            <div className="text-center mb-8">
+              <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
+                <Check className="w-10 h-10 text-primary" />
+              </div>
+              <h1 className="text-2xl font-display font-bold mb-2">
+                {language === 'sw' ? 'Agizo Limewekwa!' : 'Order Placed!'}
+              </h1>
+              <p className="text-muted-foreground">
+                {language === 'sw' ? `Namba ya agizo: ${orderNumber}` : `Order number: ${orderNumber}`}
+              </p>
             </div>
-            <h1 className="text-2xl font-display font-bold mb-2">
-              {language === 'sw' ? 'Agizo Limewekwa!' : 'Order Placed!'}
-            </h1>
-            <p className="text-muted-foreground mb-6">
-              {paymentMethod === 'cod' 
-                ? (language === 'sw' ? 'Agizo lako limekubaliwa. Utawasiliana na kulipia wakati wa kupokea.' : 'Your order is confirmed. You will be contacted and pay upon delivery.')
-                : (language === 'sw' ? 'Tafadhali kamilisha malipo kwenye simu yako.' : 'Please complete the payment on your phone.')
-              }
-            </p>
+
+            {/* Payment Instructions based on method */}
+            <div className="mb-8 space-y-4">
+              <h2 className="font-semibold text-lg border-b pb-2">
+                {language === 'sw' ? 'Hatua Zinazofuata' : 'Next Steps'}
+              </h2>
+              
+              {paymentMethod === 'direct' && sellerPaymentInfo.length > 0 && (
+                <div className="space-y-4">
+                  <p className="text-sm text-muted-foreground">
+                    {language === 'sw' 
+                      ? 'Tuma malipo moja kwa moja kwa muuzaji kupitia M-Pesa:' 
+                      : 'Send payment directly to seller(s) via M-Pesa:'}
+                  </p>
+                  {sellerPaymentInfo.map(seller => (
+                    seller.mpesa_number && (
+                      <div key={seller.id} className="bg-muted/50 rounded-lg p-4">
+                        <p className="font-medium">{seller.store_name}</p>
+                        <div className="flex items-center gap-2 mt-2">
+                          <Phone className="w-4 h-4 text-primary" />
+                          <span className="font-mono text-lg">{seller.mpesa_number}</span>
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-2">
+                          {language === 'sw' ? `Weka namba ya agizo: ${orderNumber}` : `Include order number: ${orderNumber}`}
+                        </p>
+                      </div>
+                    )
+                  ))}
+                </div>
+              )}
+
+              {paymentMethod === 'whatsapp' && sellerPaymentInfo.length > 0 && (
+                <div className="space-y-4">
+                  <p className="text-sm text-muted-foreground">
+                    {language === 'sw' 
+                      ? 'Wasiliana na muuzaji kupitia WhatsApp kukamilisha malipo:' 
+                      : 'Contact seller(s) via WhatsApp to complete payment:'}
+                  </p>
+                  {sellerPaymentInfo.map(seller => (
+                    seller.whatsapp_number && (
+                      <div key={seller.id} className="bg-muted/50 rounded-lg p-4">
+                        <p className="font-medium">{seller.store_name}</p>
+                        <a 
+                          href={`https://wa.me/${seller.whatsapp_number}?text=${encodeURIComponent(`Hi, I placed order ${orderNumber} and would like to complete the payment.`)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 mt-2 px-4 py-2 bg-[#25D366] text-white rounded-lg hover:bg-[#128C7E] transition-colors"
+                        >
+                          <MessageCircle className="w-4 h-4" />
+                          {language === 'sw' ? 'Fungua WhatsApp' : 'Open WhatsApp'}
+                        </a>
+                      </div>
+                    )
+                  ))}
+                </div>
+              )}
+
+              {paymentMethod === 'bank' && sellerPaymentInfo.length > 0 && (
+                <div className="space-y-4">
+                  <p className="text-sm text-muted-foreground">
+                    {language === 'sw' 
+                      ? 'Tuma malipo kwa akaunti ya benki ya muuzaji:' 
+                      : 'Transfer payment to seller bank account:'}
+                  </p>
+                  {sellerPaymentInfo.map(seller => (
+                    seller.bank_name && (
+                      <div key={seller.id} className="bg-muted/50 rounded-lg p-4 space-y-2">
+                        <p className="font-medium">{seller.store_name}</p>
+                        <div className="grid grid-cols-2 gap-2 text-sm">
+                          <span className="text-muted-foreground">{language === 'sw' ? 'Benki:' : 'Bank:'}</span>
+                          <span className="font-medium">{seller.bank_name}</span>
+                          <span className="text-muted-foreground">{language === 'sw' ? 'Akaunti:' : 'Account:'}</span>
+                          <span className="font-mono">{seller.bank_account_number}</span>
+                          <span className="text-muted-foreground">{language === 'sw' ? 'Jina:' : 'Name:'}</span>
+                          <span>{seller.bank_account_name}</span>
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-2">
+                          {language === 'sw' ? `Weka namba ya agizo: ${orderNumber}` : `Reference: ${orderNumber}`}
+                        </p>
+                      </div>
+                    )
+                  ))}
+                </div>
+              )}
+
+              {paymentMethod === 'pickup' && sellerPaymentInfo.length > 0 && (
+                <div className="space-y-4">
+                  <p className="text-sm text-muted-foreground">
+                    {language === 'sw' 
+                      ? 'Chukua bidhaa na lipa dukani:' 
+                      : 'Pick up items and pay at store:'}
+                  </p>
+                  {sellerPaymentInfo.map(seller => (
+                    <div key={seller.id} className="bg-muted/50 rounded-lg p-4">
+                      <p className="font-medium">{seller.store_name}</p>
+                      {seller.location && (
+                        <div className="flex items-center gap-2 mt-2 text-sm">
+                          <MapPin className="w-4 h-4 text-muted-foreground" />
+                          <span>{seller.location}</span>
+                        </div>
+                      )}
+                      {seller.phone && (
+                        <div className="flex items-center gap-2 mt-1 text-sm">
+                          <Phone className="w-4 h-4 text-muted-foreground" />
+                          <span>{seller.phone}</span>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {paymentMethod === 'cod' && (
+                <div className="bg-muted/50 rounded-lg p-4">
+                  <p className="text-sm">
+                    {language === 'sw' 
+                      ? 'Utawasiliana na kulipia wakati bidhaa zinapofika.' 
+                      : 'You will be contacted and pay when products arrive.'}
+                  </p>
+                </div>
+              )}
+            </div>
+
             <div className="space-y-3">
               <Button asChild className="w-full">
                 <Link to="/dashboard">
@@ -441,28 +576,28 @@ const Checkout = () => {
                   {language === 'sw' ? 'Njia ya Malipo' : 'Payment Method'}
                 </h2>
                 
-                {/* Test Mode Banner */}
-                <div className="mb-6 p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg">
-                  <p className="text-sm text-amber-600 dark:text-amber-400 font-medium">
-                    🧪 {language === 'sw' ? 'Hali ya Majaribio - Hakuna malipo halisi yatakayofanywa' : 'Test Mode - No real payments will be processed'}
+                {/* Info Banner */}
+                <div className="mb-6 p-3 bg-primary/10 border border-primary/30 rounded-lg">
+                  <p className="text-sm text-primary font-medium">
+                    💡 {language === 'sw' ? 'Lipa moja kwa moja kwa muuzaji - hakuna ada za ziada!' : 'Pay directly to seller - no extra fees!'}
                   </p>
                 </div>
 
                 <form onSubmit={handlePaymentSubmit} className="space-y-6">
                   <RadioGroup value={paymentMethod} onValueChange={(v) => setPaymentMethod(v as any)}>
-                    {/* M-Pesa */}
-                    <div className={`border rounded-lg p-4 cursor-pointer transition-colors ${paymentMethod === 'mpesa' ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'}`}>
+                    {/* Direct to Seller (M-Pesa) */}
+                    <div className={`border rounded-lg p-4 cursor-pointer transition-colors ${paymentMethod === 'direct' ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'}`}>
                       <div className="flex items-center gap-3">
-                        <RadioGroupItem value="mpesa" id="mpesa" />
-                        <Label htmlFor="mpesa" className="flex-1 cursor-pointer">
+                        <RadioGroupItem value="direct" id="direct" />
+                        <Label htmlFor="direct" className="flex-1 cursor-pointer">
                           <div className="flex items-center gap-3">
                             <div className="w-12 h-12 bg-[#E20613] rounded-lg flex items-center justify-center text-white font-bold text-xs">
                               M-PESA
                             </div>
                             <div>
-                              <p className="font-medium">M-Pesa</p>
+                              <p className="font-medium">{language === 'sw' ? 'Lipa Moja kwa Moja' : 'Pay Direct to Seller'}</p>
                               <p className="text-sm text-muted-foreground">
-                                {language === 'sw' ? 'Lipa kupitia M-Pesa' : 'Pay via M-Pesa mobile money'}
+                                {language === 'sw' ? 'Pata namba ya M-Pesa ya muuzaji' : 'Get seller M-Pesa number after order'}
                               </p>
                             </div>
                           </div>
@@ -470,19 +605,59 @@ const Checkout = () => {
                       </div>
                     </div>
 
-                    {/* Tigo Pesa */}
-                    <div className={`border rounded-lg p-4 cursor-pointer transition-colors ${paymentMethod === 'tigopesa' ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'}`}>
+                    {/* WhatsApp */}
+                    <div className={`border rounded-lg p-4 cursor-pointer transition-colors ${paymentMethod === 'whatsapp' ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'}`}>
                       <div className="flex items-center gap-3">
-                        <RadioGroupItem value="tigopesa" id="tigopesa" />
-                        <Label htmlFor="tigopesa" className="flex-1 cursor-pointer">
+                        <RadioGroupItem value="whatsapp" id="whatsapp" />
+                        <Label htmlFor="whatsapp" className="flex-1 cursor-pointer">
                           <div className="flex items-center gap-3">
-                            <div className="w-12 h-12 bg-[#003399] rounded-lg flex items-center justify-center text-white font-bold text-xs">
-                              TIGO
+                            <div className="w-12 h-12 bg-[#25D366] rounded-lg flex items-center justify-center">
+                              <MessageCircle className="w-6 h-6 text-white" />
                             </div>
                             <div>
-                              <p className="font-medium">Tigo Pesa</p>
+                              <p className="font-medium">WhatsApp</p>
                               <p className="text-sm text-muted-foreground">
-                                {language === 'sw' ? 'Lipa kupitia Tigo Pesa' : 'Pay via Tigo Pesa mobile money'}
+                                {language === 'sw' ? 'Wasiliana na muuzaji kupitia WhatsApp' : 'Contact seller via WhatsApp to pay'}
+                              </p>
+                            </div>
+                          </div>
+                        </Label>
+                      </div>
+                    </div>
+
+                    {/* Bank Transfer */}
+                    <div className={`border rounded-lg p-4 cursor-pointer transition-colors ${paymentMethod === 'bank' ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'}`}>
+                      <div className="flex items-center gap-3">
+                        <RadioGroupItem value="bank" id="bank" />
+                        <Label htmlFor="bank" className="flex-1 cursor-pointer">
+                          <div className="flex items-center gap-3">
+                            <div className="w-12 h-12 bg-muted rounded-lg flex items-center justify-center">
+                              <Building className="w-6 h-6 text-muted-foreground" />
+                            </div>
+                            <div>
+                              <p className="font-medium">{language === 'sw' ? 'Uhawilishaji wa Benki' : 'Bank Transfer'}</p>
+                              <p className="text-sm text-muted-foreground">
+                                {language === 'sw' ? 'Pata taarifa za benki ya muuzaji' : 'Get seller bank details after order'}
+                              </p>
+                            </div>
+                          </div>
+                        </Label>
+                      </div>
+                    </div>
+
+                    {/* Pay on Pickup */}
+                    <div className={`border rounded-lg p-4 cursor-pointer transition-colors ${paymentMethod === 'pickup' ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'}`}>
+                      <div className="flex items-center gap-3">
+                        <RadioGroupItem value="pickup" id="pickup" />
+                        <Label htmlFor="pickup" className="flex-1 cursor-pointer">
+                          <div className="flex items-center gap-3">
+                            <div className="w-12 h-12 bg-muted rounded-lg flex items-center justify-center">
+                              <Package className="w-6 h-6 text-muted-foreground" />
+                            </div>
+                            <div>
+                              <p className="font-medium">{language === 'sw' ? 'Chukua na Lipa' : 'Pay on Pickup'}</p>
+                              <p className="text-sm text-muted-foreground">
+                                {language === 'sw' ? 'Chukua bidhaa dukani na ulipe' : 'Pick up at store and pay there'}
                               </p>
                             </div>
                           </div>
@@ -512,33 +687,6 @@ const Checkout = () => {
                       </div>
                     </div>
                   </RadioGroup>
-
-                  {/* Phone Number for Mobile Money */}
-                  {(paymentMethod === 'mpesa' || paymentMethod === 'tigopesa') && (
-                    <div className="space-y-2">
-                      <Label htmlFor="paymentPhone">
-                        {language === 'sw' ? 'Namba ya Simu ya Malipo' : 'Payment Phone Number'} *
-                      </Label>
-                      <div className="relative">
-                        <Smartphone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                        <Input
-                          id="paymentPhone"
-                          type="tel"
-                          className="pl-10"
-                          placeholder={paymentMethod === 'mpesa' ? '0712 345 678' : '0715 345 678'}
-                          value={paymentPhone}
-                          onChange={(e) => setPaymentPhone(e.target.value)}
-                          required
-                        />
-                      </div>
-                      <p className="text-xs text-muted-foreground">
-                        {language === 'sw' 
-                          ? 'Utapokea ombi la malipo kwenye namba hii'
-                          : 'You will receive a payment prompt on this number'
-                        }
-                      </p>
-                    </div>
-                  )}
 
                   {/* Shipping Address Summary */}
                   <div className="bg-muted/50 rounded-lg p-4">
