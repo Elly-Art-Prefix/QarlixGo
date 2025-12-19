@@ -343,6 +343,10 @@ export type Database = {
       }
       sellers: {
         Row: {
+          accepts_pickup: boolean | null
+          bank_account_name: string | null
+          bank_account_number: string | null
+          bank_name: string | null
           banner_url: string | null
           created_at: string
           description: string | null
@@ -351,6 +355,7 @@ export type Database = {
           is_verified: boolean | null
           location: string | null
           logo_url: string | null
+          mpesa_number: string | null
           phone: string | null
           rating: number | null
           store_name: string
@@ -360,8 +365,13 @@ export type Database = {
           total_sales: number | null
           updated_at: string
           user_id: string
+          whatsapp_number: string | null
         }
         Insert: {
+          accepts_pickup?: boolean | null
+          bank_account_name?: string | null
+          bank_account_number?: string | null
+          bank_name?: string | null
           banner_url?: string | null
           created_at?: string
           description?: string | null
@@ -370,6 +380,7 @@ export type Database = {
           is_verified?: boolean | null
           location?: string | null
           logo_url?: string | null
+          mpesa_number?: string | null
           phone?: string | null
           rating?: number | null
           store_name: string
@@ -379,8 +390,13 @@ export type Database = {
           total_sales?: number | null
           updated_at?: string
           user_id: string
+          whatsapp_number?: string | null
         }
         Update: {
+          accepts_pickup?: boolean | null
+          bank_account_name?: string | null
+          bank_account_number?: string | null
+          bank_name?: string | null
           banner_url?: string | null
           created_at?: string
           description?: string | null
@@ -389,6 +405,7 @@ export type Database = {
           is_verified?: boolean | null
           location?: string | null
           logo_url?: string | null
+          mpesa_number?: string | null
           phone?: string | null
           rating?: number | null
           store_name?: string
@@ -398,6 +415,7 @@ export type Database = {
           total_sales?: number | null
           updated_at?: string
           user_id?: string
+          whatsapp_number?: string | null
         }
         Relationships: []
       }
