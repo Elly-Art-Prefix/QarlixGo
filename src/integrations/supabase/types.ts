@@ -408,6 +408,7 @@ export type Database = {
           description_sw: string | null
           halopesa_number: string | null
           id: string
+          is_suspended: boolean | null
           is_verified: boolean | null
           location: string | null
           logo_url: string | null
@@ -416,6 +417,8 @@ export type Database = {
           rating: number | null
           store_name: string
           store_slug: string
+          suspended_at: string | null
+          suspension_reason: string | null
           tigopesa_number: string | null
           total_products: number | null
           total_reviews: number | null
@@ -436,6 +439,7 @@ export type Database = {
           description_sw?: string | null
           halopesa_number?: string | null
           id?: string
+          is_suspended?: boolean | null
           is_verified?: boolean | null
           location?: string | null
           logo_url?: string | null
@@ -444,6 +448,8 @@ export type Database = {
           rating?: number | null
           store_name: string
           store_slug: string
+          suspended_at?: string | null
+          suspension_reason?: string | null
           tigopesa_number?: string | null
           total_products?: number | null
           total_reviews?: number | null
@@ -464,6 +470,7 @@ export type Database = {
           description_sw?: string | null
           halopesa_number?: string | null
           id?: string
+          is_suspended?: boolean | null
           is_verified?: boolean | null
           location?: string | null
           logo_url?: string | null
@@ -472,6 +479,8 @@ export type Database = {
           rating?: number | null
           store_name?: string
           store_slug?: string
+          suspended_at?: string | null
+          suspension_reason?: string | null
           tigopesa_number?: string | null
           total_products?: number | null
           total_reviews?: number | null
