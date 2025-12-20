@@ -33,6 +33,7 @@ const SellerDashboard = () => {
     { path: '/seller', icon: BarChart3, label: language === 'sw' ? 'Muhtasari' : 'Overview', exact: true },
     { path: '/seller/products', icon: Package, label: language === 'sw' ? 'Bidhaa' : 'Products' },
     { path: '/seller/orders', icon: ShoppingCart, label: language === 'sw' ? 'Maagizo' : 'Orders' },
+    { path: '/seller/payments', icon: DollarSign, label: language === 'sw' ? 'Malipo' : 'Payments' },
     { path: '/seller/settings', icon: Settings, label: language === 'sw' ? 'Mipangilio' : 'Settings' },
   ];
 
