@@ -21,6 +21,7 @@ import SellerSetup from "./pages/seller/SellerSetup";
 import SellerProducts from "./pages/seller/SellerProducts";
 import AddProduct from "./pages/seller/AddProduct";
 import SellerOrders from "./pages/seller/SellerOrders";
+import SellerPaymentProofs from "./pages/seller/SellerPaymentProofs";
 import SellerSettings from "./pages/seller/SellerSettings";
 import SellerStore from "./pages/SellerStore";
 import Cart from "./pages/Cart";
@@ -67,6 +68,7 @@ const App = () => (
                   <Route path="products" element={<SellerProducts />} />
                   <Route path="products/new" element={<AddProduct />} />
                   <Route path="orders" element={<SellerOrders />} />
+                  <Route path="payments" element={<SellerPaymentProofs />} />
                   <Route path="settings" element={<SellerSettings />} />
                 </Route>
                 <Route path="/store/:slug" element={<SellerStore />} />

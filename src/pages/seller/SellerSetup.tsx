@@ -319,7 +319,18 @@ const SellerSetup = () => {
 
         <Card className="border-border/50">
           <CardContent className="p-6 md:p-8">
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              // Only submit on step 3
+              if (step === 3) {
+                handleSubmit(e);
+              }
+            }} onKeyDown={(e) => {
+              // Prevent Enter key from submitting the form
+              if (e.key === 'Enter' && e.target instanceof HTMLInputElement) {
+                e.preventDefault();
+              }
+            }}>
               {/* Step 1: Store Info */}
               {step === 1 && (
                 <div className="space-y-5 animate-in fade-in duration-300">
