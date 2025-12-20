@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Outlet, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, Users, Store, Package, ShoppingCart, 
-  BarChart3, Settings, LogOut, Menu, X, Shield, UserPlus
+  BarChart3, Settings, LogOut, Menu, X, Shield, UserPlus, Flag
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -15,6 +15,7 @@ const AdminDashboard: React.FC = () => {
   const location = useLocation();
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [pendingReports, setPendingReports] = useState(0);
 
   useEffect(() => {
     const checkAdminRole = async () => {
@@ -37,6 +38,14 @@ const AdminDashboard: React.FC = () => {
       }
 
       setIsAdmin(true);
+
+      // Fetch pending reports count
+      const { count } = await supabase
+        .from('shop_reports')
+        .select('*', { count: 'exact', head: true })
+        .eq('status', 'pending');
+      
+      setPendingReports(count || 0);
     };
 
     checkAdminRole();
@@ -53,6 +62,7 @@ const AdminDashboard: React.FC = () => {
     { icon: Store, label: 'Sellers', path: '/admin/sellers' },
     { icon: Package, label: 'Products', path: '/admin/products' },
     { icon: ShoppingCart, label: 'Orders', path: '/admin/orders' },
+    { icon: Flag, label: 'Reports', path: '/admin/reports', badge: pendingReports },
     { icon: BarChart3, label: 'Analytics', path: '/admin/analytics' },
     { icon: UserPlus, label: 'Admin Emails', path: '/admin/emails' },
     { icon: Settings, label: 'Settings', path: '/admin/settings' },
@@ -86,18 +96,23 @@ const AdminDashboard: React.FC = () => {
           {navItems.map((item) => {
             const isActive = location.pathname === item.path || 
               (item.path !== '/admin' && location.pathname.startsWith(item.path));
-            return (
-              <Button
-                key={item.path}
-                variant={isActive ? 'secondary' : 'ghost'}
-                className={`w-full justify-start ${!sidebarOpen && 'justify-center px-2'}`}
-                onClick={() => navigate(item.path)}
-              >
-                <item.icon className="h-5 w-5" />
-                {sidebarOpen && <span className="ml-2">{item.label}</span>}
-              </Button>
-            );
-          })}
+              return (
+                <Button
+                  key={item.path}
+                  variant={isActive ? 'secondary' : 'ghost'}
+                  className={`w-full justify-start ${!sidebarOpen && 'justify-center px-2'} relative`}
+                  onClick={() => navigate(item.path)}
+                >
+                  <item.icon className="h-5 w-5" />
+                  {sidebarOpen && <span className="ml-2">{item.label}</span>}
+                  {item.badge && item.badge > 0 && (
+                    <span className="absolute top-1 right-1 bg-destructive text-destructive-foreground text-xs rounded-full h-5 w-5 flex items-center justify-center font-semibold">
+                      {item.badge > 9 ? '9+' : item.badge}
+                    </span>
+                  )}
+                </Button>
+              );
+            })}
         </nav>
 
         <div className="p-2 border-t border-border">

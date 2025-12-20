@@ -33,6 +33,7 @@ import AdminUsers from "./pages/admin/AdminUsers";
 import AdminSellers from "./pages/admin/AdminSellers";
 import AdminProducts from "./pages/admin/AdminProducts";
 import AdminOrders from "./pages/admin/AdminOrders";
+import AdminReports from "./pages/admin/AdminReports";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminEmails from "./pages/admin/AdminEmails";
 import AdminSettings from "./pages/admin/AdminSettings";
@@ -78,6 +79,7 @@ const App = () => (
                   <Route path="sellers" element={<AdminSellers />} />
                   <Route path="products" element={<AdminProducts />} />
                   <Route path="orders" element={<AdminOrders />} />
+                  <Route path="reports" element={<AdminReports />} />
                   <Route path="analytics" element={<AdminAnalytics />} />
                   <Route path="emails" element={<AdminEmails />} />
                   <Route path="settings" element={<AdminSettings />} />

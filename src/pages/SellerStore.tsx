@@ -9,6 +9,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MapPin, Phone, Star, Package, ShoppingBag, CheckCircle } from 'lucide-react';
+import { ReportShopDialog } from '@/components/shop/ReportShopDialog';
 
 const SellerStore = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -173,6 +174,11 @@ const SellerStore = () => {
               {language === 'sw' && seller.description_sw ? seller.description_sw : seller.description}
             </p>
           )}
+
+          {/* Report Button */}
+          <div className="mt-4">
+            <ReportShopDialog sellerId={seller.id} storeName={seller.store_name} />
+          </div>
         </div>
 
         {/* Products */}
