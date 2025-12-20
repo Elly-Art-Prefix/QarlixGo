@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
-import { Package, Truck, CheckCircle, Clock, MapPin, Phone, ArrowLeft, RefreshCw, Copy, Check } from 'lucide-react';
+import { Package, Truck, CheckCircle, Clock, MapPin, Phone, ArrowLeft, RefreshCw, Copy, Check, CreditCard, XCircle, AlertCircle, Upload } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,10 +12,12 @@ import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
+import { PaymentProofUpload } from '@/components/payment/PaymentProofUpload';
 
 interface OrderItem {
   id: string;
   product_id: string;
+  seller_id: string;
   quantity: number;
   price: number;
   total: number;
@@ -52,6 +54,20 @@ interface Order {
   updated_at: string;
 }
 
+interface PaymentProof {
+  id: string;
+  order_id: string;
+  seller_id: string;
+  status: string;
+  amount: number;
+  notes: string | null;
+  created_at: string;
+  reviewed_at: string | null;
+  seller?: {
+    store_name: string;
+  };
+}
+
 const ORDER_STATUSES = [
   { key: 'pending', label: 'Order Placed', labelSw: 'Agizo Limewekwa', icon: Clock },
   { key: 'confirmed', label: 'Confirmed', labelSw: 'Imethibitishwa', icon: CheckCircle },
@@ -69,6 +85,7 @@ const OrderTracking = () => {
   
   const [order, setOrder] = useState<Order | null>(null);
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
+  const [paymentProofs, setPaymentProofs] = useState<PaymentProof[]>([]);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
 
@@ -134,6 +151,20 @@ const OrderTracking = () => {
           seller: item.sellers
         }));
         setOrderItems(formattedItems);
+      }
+
+      // Fetch payment proofs for this order
+      const { data: proofsData } = await supabase
+        .from('payment_proofs')
+        .select(`
+          *,
+          seller:sellers(store_name)
+        `)
+        .eq('order_id', orderData.id)
+        .order('created_at', { ascending: false });
+
+      if (proofsData) {
+        setPaymentProofs(proofsData as unknown as PaymentProof[]);
       }
     } catch (error) {
       console.error('Error:', error);
@@ -389,6 +420,133 @@ const OrderTracking = () => {
                 </div>
               </CardContent>
             </Card>
+
+            {/* Payment Proof Status */}
+            {(order.payment_method === 'direct' || order.payment_method === 'bank') && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <CreditCard className="h-5 w-5 text-primary" />
+                    {language === 'sw' ? 'Hali ya Malipo' : 'Payment Status'}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {paymentProofs.length > 0 ? (
+                    <div className="space-y-4">
+                      {paymentProofs.map((proof) => {
+                        const getProofStatusConfig = (status: string) => {
+                          const configs: Record<string, { variant: 'warning' | 'success' | 'destructive'; icon: React.FC<{ className?: string }>; label: string; labelSw: string; description: string; descriptionSw: string }> = {
+                            pending: { 
+                              variant: 'warning', 
+                              icon: Clock, 
+                              label: 'Under Review', 
+                              labelSw: 'Inakaguliwa',
+                              description: 'The seller is reviewing your payment proof.',
+                              descriptionSw: 'Muuzaji anakagua ushahidi wako wa malipo.'
+                            },
+                            approved: { 
+                              variant: 'success', 
+                              icon: CheckCircle, 
+                              label: 'Approved', 
+                              labelSw: 'Imethibitishwa',
+                              description: 'Your payment has been confirmed!',
+                              descriptionSw: 'Malipo yako yamethibitishwa!'
+                            },
+                            rejected: { 
+                              variant: 'destructive', 
+                              icon: XCircle, 
+                              label: 'Rejected', 
+                              labelSw: 'Imekataliwa',
+                              description: 'Your payment proof was rejected. Please contact the seller.',
+                              descriptionSw: 'Ushahidi wako wa malipo umekataliwa. Tafadhali wasiliana na muuzaji.'
+                            },
+                          };
+                          return configs[status] || configs.pending;
+                        };
+
+                        const config = getProofStatusConfig(proof.status);
+                        const StatusIcon = config.icon;
+
+                        return (
+                          <div 
+                            key={proof.id} 
+                            className={`p-4 rounded-lg border ${
+                              proof.status === 'approved' ? 'bg-green-50 border-green-200 dark:bg-green-950/20 dark:border-green-900' :
+                              proof.status === 'rejected' ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-900' :
+                              'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-900'
+                            }`}
+                          >
+                            <div className="flex items-start gap-3">
+                              <div className={`p-2 rounded-full ${
+                                proof.status === 'approved' ? 'bg-green-100 text-green-600 dark:bg-green-900/50' :
+                                proof.status === 'rejected' ? 'bg-red-100 text-red-600 dark:bg-red-900/50' :
+                                'bg-amber-100 text-amber-600 dark:bg-amber-900/50'
+                              }`}>
+                                <StatusIcon className="h-5 w-5" />
+                              </div>
+                              <div className="flex-1">
+                                <div className="flex items-center justify-between mb-1">
+                                  <h4 className="font-semibold">
+                                    {language === 'sw' ? config.labelSw : config.label}
+                                  </h4>
+                                  <Badge variant={config.variant}>
+                                    {formatCurrency(proof.amount)}
+                                  </Badge>
+                                </div>
+                                <p className="text-sm text-muted-foreground mb-2">
+                                  {proof.seller?.store_name}
+                                </p>
+                                <p className="text-sm">
+                                  {language === 'sw' ? config.descriptionSw : config.description}
+                                </p>
+                                {proof.status === 'rejected' && proof.notes && (
+                                  <div className="mt-2 p-2 bg-red-100 dark:bg-red-900/30 rounded text-sm">
+                                    <strong>{language === 'sw' ? 'Sababu:' : 'Reason:'}</strong> {proof.notes}
+                                  </div>
+                                )}
+                                <p className="text-xs text-muted-foreground mt-2">
+                                  {format(new Date(proof.created_at), 'dd MMM yyyy, HH:mm')}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="text-center py-6">
+                      <AlertCircle className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
+                      <h4 className="font-medium mb-2">
+                        {language === 'sw' ? 'Hakuna ushahidi wa malipo' : 'No payment proof uploaded'}
+                      </h4>
+                      <p className="text-sm text-muted-foreground mb-4">
+                        {language === 'sw' 
+                          ? 'Bado hujapakia ushahidi wa malipo kwa agizo hili.' 
+                          : "You haven't uploaded payment proof for this order yet."}
+                      </p>
+                      
+                      {/* Get unique sellers from order items */}
+                      {orderItems.length > 0 && (
+                        <div className="space-y-4 text-left">
+                          {Array.from(new Map(orderItems.map(item => [item.seller_id, item])).values()).map(item => (
+                            <PaymentProofUpload
+                              key={item.seller_id}
+                              orderId={order.id}
+                              sellerId={item.seller_id}
+                              sellerName={item.seller?.store_name || 'Seller'}
+                              amount={orderItems
+                                .filter(i => i.seller_id === item.seller_id)
+                                .reduce((sum, i) => sum + Number(i.total), 0)}
+                              onSuccess={fetchOrder}
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )}
           </div>
 
           {/* Sidebar */}
