@@ -34,6 +34,9 @@ interface Seller {
   total_products: number;
   total_sales: number;
   mpesa_number: string | null;
+  tigopesa_number: string | null;
+  airtel_number: string | null;
+  halopesa_number: string | null;
   bank_name: string | null;
   bank_account_number: string | null;
   bank_account_name: string | null;
@@ -48,6 +51,9 @@ const settingsSchema = z.object({
   description: z.string().max(500).optional(),
   descriptionSw: z.string().max(500).optional(),
   mpesaNumber: z.string().max(15).optional(),
+  tigopesaNumber: z.string().max(15).optional(),
+  airtelNumber: z.string().max(15).optional(),
+  halopesaNumber: z.string().max(15).optional(),
   bankName: z.string().max(100).optional(),
   bankAccountNumber: z.string().max(30).optional(),
   bankAccountName: z.string().max(100).optional(),
@@ -75,6 +81,9 @@ const SellerSettings = () => {
   
   // Payment info state
   const [mpesaNumber, setMpesaNumber] = useState('');
+  const [tigopesaNumber, setTigopesaNumber] = useState('');
+  const [airtelNumber, setAirtelNumber] = useState('');
+  const [halopesaNumber, setHalopesaNumber] = useState('');
   const [bankName, setBankName] = useState('');
   const [bankAccountNumber, setBankAccountNumber] = useState('');
   const [bankAccountName, setBankAccountName] = useState('');
@@ -105,6 +114,9 @@ const SellerSettings = () => {
       setBannerPreview(data.banner_url);
       // Payment info
       setMpesaNumber(data.mpesa_number || '');
+      setTigopesaNumber(data.tigopesa_number || '');
+      setAirtelNumber(data.airtel_number || '');
+      setHalopesaNumber(data.halopesa_number || '');
       setBankName(data.bank_name || '');
       setBankAccountNumber(data.bank_account_number || '');
       setBankAccountName(data.bank_account_name || '');
@@ -221,6 +233,9 @@ const SellerSettings = () => {
         logo_url: logoUrl,
         banner_url: bannerUrl,
         mpesa_number: mpesaNumber || null,
+        tigopesa_number: tigopesaNumber || null,
+        airtel_number: airtelNumber || null,
+        halopesa_number: halopesaNumber || null,
         bank_name: bankName || null,
         bank_account_number: bankAccountNumber || null,
         bank_account_name: bankAccountName || null,
@@ -367,28 +382,74 @@ const SellerSettings = () => {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              {/* M-Pesa */}
-              <div className="space-y-2">
-                <Label htmlFor="mpesaNumber">{language === 'sw' ? 'Namba ya M-Pesa' : 'M-Pesa Number'}</Label>
-                <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="mpesaNumber"
-                    type="tel"
-                    value={mpesaNumber}
-                    onChange={(e) => setMpesaNumber(e.target.value)}
-                    className="pl-10"
-                    placeholder="0712 345 678"
-                    maxLength={15}
-                  />
+              {/* Mobile Money Section */}
+              <div className="space-y-4">
+                <h3 className="font-medium flex items-center gap-2">
+                  <Phone className="h-4 w-4" />
+                  {language === 'sw' ? 'Pesa kwa Simu' : 'Mobile Money'}
+                </h3>
+                
+                <div className="grid sm:grid-cols-2 gap-4">
+                  {/* M-Pesa */}
+                  <div className="space-y-2">
+                    <Label htmlFor="mpesaNumber">M-Pesa</Label>
+                    <Input
+                      id="mpesaNumber"
+                      type="tel"
+                      value={mpesaNumber}
+                      onChange={(e) => setMpesaNumber(e.target.value)}
+                      placeholder="0712 345 678"
+                      maxLength={15}
+                    />
+                  </div>
+
+                  {/* Tigo-Pesa */}
+                  <div className="space-y-2">
+                    <Label htmlFor="tigopesaNumber">Tigo-Pesa</Label>
+                    <Input
+                      id="tigopesaNumber"
+                      type="tel"
+                      value={tigopesaNumber}
+                      onChange={(e) => setTigopesaNumber(e.target.value)}
+                      placeholder="0714 567 890"
+                      maxLength={15}
+                    />
+                  </div>
+
+                  {/* Airtel Money */}
+                  <div className="space-y-2">
+                    <Label htmlFor="airtelNumber">Airtel Money</Label>
+                    <Input
+                      id="airtelNumber"
+                      type="tel"
+                      value={airtelNumber}
+                      onChange={(e) => setAirtelNumber(e.target.value)}
+                      placeholder="0786 123 456"
+                      maxLength={15}
+                    />
+                  </div>
+
+                  {/* Halopesa */}
+                  <div className="space-y-2">
+                    <Label htmlFor="halopesaNumber">Halopesa</Label>
+                    <Input
+                      id="halopesaNumber"
+                      type="tel"
+                      value={halopesaNumber}
+                      onChange={(e) => setHalopesaNumber(e.target.value)}
+                      placeholder="0622 789 012"
+                      maxLength={15}
+                    />
+                  </div>
                 </div>
+                
                 <p className="text-xs text-muted-foreground">
-                  {language === 'sw' ? 'Wateja watatuma pesa kwa namba hii' : 'Customers will send money to this number'}
+                  {language === 'sw' ? 'Wateja watatuma pesa kwa namba hizi' : 'Customers will send money to these numbers'}
                 </p>
               </div>
 
               {/* WhatsApp */}
-              <div className="space-y-2">
+              <div className="space-y-2 pt-4 border-t">
                 <Label htmlFor="whatsappNumber">{language === 'sw' ? 'Namba ya WhatsApp' : 'WhatsApp Number'}</Label>
                 <div className="relative">
                   <MessageCircle className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />

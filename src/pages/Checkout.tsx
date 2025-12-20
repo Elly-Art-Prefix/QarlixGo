@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft, MapPin, Phone, User, Mail, CreditCard, Truck, Loader2, Check, Smartphone, MessageCircle, Building, Package } from 'lucide-react';
+import { ArrowLeft, MapPin, Phone, User, Mail, CreditCard, Truck, Loader2, Check, Smartphone, MessageCircle, Building, Package, Upload } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,7 @@ import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { PaymentProofUpload } from '@/components/payment/PaymentProofUpload';
 
 interface ShippingAddress {
   fullName: string;
@@ -60,6 +61,9 @@ const Checkout = () => {
     id: string;
     store_name: string;
     mpesa_number: string | null;
+    tigopesa_number: string | null;
+    airtel_number: string | null;
+    halopesa_number: string | null;
     whatsapp_number: string | null;
     bank_name: string | null;
     bank_account_number: string | null;
@@ -67,6 +71,7 @@ const Checkout = () => {
     accepts_pickup: boolean | null;
     location: string | null;
     phone: string | null;
+    itemsTotal: number; // Amount for this seller
   }
   const [sellerPaymentInfo, setSellerPaymentInfo] = useState<SellerPaymentInfo[]>([]);
   
@@ -220,11 +225,17 @@ const Checkout = () => {
       if (sellerIds.length > 0) {
         const { data: sellers } = await supabase
           .from('sellers')
-          .select('id, store_name, mpesa_number, whatsapp_number, bank_name, bank_account_number, bank_account_name, accepts_pickup, location, phone')
+          .select('id, store_name, mpesa_number, tigopesa_number, airtel_number, halopesa_number, whatsapp_number, bank_name, bank_account_number, bank_account_name, accepts_pickup, location, phone')
           .in('id', sellerIds);
         
         if (sellers) {
-          setSellerPaymentInfo(sellers);
+          // Calculate each seller's total from items
+          const sellersWithTotals = sellers.map(seller => {
+            const sellerItems = items.filter(item => item.sellerId === seller.id);
+            const itemsTotal = sellerItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            return { ...seller, itemsTotal };
+          });
+          setSellerPaymentInfo(sellersWithTotals);
         }
       }
 
@@ -279,27 +290,99 @@ const Checkout = () => {
                 {language === 'sw' ? 'Hatua Zinazofuata' : 'Next Steps'}
               </h2>
               
+              {/* Multi-seller notice */}
+              {sellerPaymentInfo.length > 1 && (
+                <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg p-4 text-sm">
+                  <p className="font-medium text-amber-800 dark:text-amber-200">
+                    {language === 'sw' 
+                      ? `Agizo lako lina bidhaa kutoka kwa wauzaji ${sellerPaymentInfo.length}` 
+                      : `Your order contains items from ${sellerPaymentInfo.length} sellers`}
+                  </p>
+                  <p className="text-amber-700 dark:text-amber-300 mt-1">
+                    {language === 'sw' 
+                      ? 'Tafadhali lipa kila muuzaji kiasi chake' 
+                      : 'Please pay each seller their respective amount'}
+                  </p>
+                </div>
+              )}
+              
               {paymentMethod === 'direct' && sellerPaymentInfo.length > 0 && (
                 <div className="space-y-4">
                   <p className="text-sm text-muted-foreground">
                     {language === 'sw' 
-                      ? 'Tuma malipo moja kwa moja kwa muuzaji kupitia M-Pesa:' 
-                      : 'Send payment directly to seller(s) via M-Pesa:'}
+                      ? 'Tuma malipo moja kwa moja kwa muuzaji kupitia pesa kwa simu:' 
+                      : 'Send payment directly to seller(s) via mobile money:'}
                   </p>
-                  {sellerPaymentInfo.map(seller => (
-                    seller.mpesa_number && (
-                      <div key={seller.id} className="bg-muted/50 rounded-lg p-4">
-                        <p className="font-medium">{seller.store_name}</p>
-                        <div className="flex items-center gap-2 mt-2">
-                          <Phone className="w-4 h-4 text-primary" />
-                          <span className="font-mono text-lg">{seller.mpesa_number}</span>
+                  {sellerPaymentInfo.map(seller => {
+                    const hasMobileMoney = seller.mpesa_number || seller.tigopesa_number || seller.airtel_number || seller.halopesa_number;
+                    if (!hasMobileMoney) return null;
+                    
+                    return (
+                      <div key={seller.id} className="bg-muted/50 rounded-lg p-4 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <p className="font-medium">{seller.store_name}</p>
+                          <p className="text-primary font-semibold">{formatPrice(seller.itemsTotal)}</p>
                         </div>
-                        <p className="text-xs text-muted-foreground mt-2">
+                        
+                        <div className="grid gap-2">
+                          {seller.mpesa_number && (
+                            <div className="flex items-center gap-3 p-2 bg-background rounded">
+                              <span className="text-xs font-medium text-green-600 bg-green-100 px-2 py-0.5 rounded">M-Pesa</span>
+                              <span className="font-mono">{seller.mpesa_number}</span>
+                            </div>
+                          )}
+                          {seller.tigopesa_number && (
+                            <div className="flex items-center gap-3 p-2 bg-background rounded">
+                              <span className="text-xs font-medium text-blue-600 bg-blue-100 px-2 py-0.5 rounded">Tigo-Pesa</span>
+                              <span className="font-mono">{seller.tigopesa_number}</span>
+                            </div>
+                          )}
+                          {seller.airtel_number && (
+                            <div className="flex items-center gap-3 p-2 bg-background rounded">
+                              <span className="text-xs font-medium text-red-600 bg-red-100 px-2 py-0.5 rounded">Airtel</span>
+                              <span className="font-mono">{seller.airtel_number}</span>
+                            </div>
+                          )}
+                          {seller.halopesa_number && (
+                            <div className="flex items-center gap-3 p-2 bg-background rounded">
+                              <span className="text-xs font-medium text-orange-600 bg-orange-100 px-2 py-0.5 rounded">Halopesa</span>
+                              <span className="font-mono">{seller.halopesa_number}</span>
+                            </div>
+                          )}
+                        </div>
+                        
+                        <p className="text-xs text-muted-foreground">
                           {language === 'sw' ? `Weka namba ya agizo: ${orderNumber}` : `Include order number: ${orderNumber}`}
                         </p>
                       </div>
-                    )
-                  ))}
+                    );
+                  })}
+                  
+                  {/* Payment proof upload section */}
+                  {orderId && (
+                    <div className="mt-6 pt-4 border-t space-y-4">
+                      <div className="flex items-center gap-2">
+                        <Upload className="w-5 h-5 text-primary" />
+                        <h3 className="font-medium">
+                          {language === 'sw' ? 'Pakia Ushahidi wa Malipo' : 'Upload Payment Proof'}
+                        </h3>
+                      </div>
+                      <p className="text-sm text-muted-foreground">
+                        {language === 'sw' 
+                          ? 'Pakia screenshot ya malipo ili muuzaji athibitishe' 
+                          : 'Upload payment screenshot so the seller can verify'}
+                      </p>
+                      {sellerPaymentInfo.map(seller => (
+                        <PaymentProofUpload
+                          key={seller.id}
+                          orderId={orderId}
+                          sellerId={seller.id}
+                          sellerName={seller.store_name}
+                          amount={seller.itemsTotal}
+                        />
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -313,12 +396,15 @@ const Checkout = () => {
                   {sellerPaymentInfo.map(seller => (
                     seller.whatsapp_number && (
                       <div key={seller.id} className="bg-muted/50 rounded-lg p-4">
-                        <p className="font-medium">{seller.store_name}</p>
+                        <div className="flex items-center justify-between mb-3">
+                          <p className="font-medium">{seller.store_name}</p>
+                          <p className="text-primary font-semibold">{formatPrice(seller.itemsTotal)}</p>
+                        </div>
                         <a 
-                          href={`https://wa.me/${seller.whatsapp_number}?text=${encodeURIComponent(`Hi, I placed order ${orderNumber} and would like to complete the payment.`)}`}
+                          href={`https://wa.me/${seller.whatsapp_number}?text=${encodeURIComponent(`Hi, I placed order ${orderNumber} for ${formatPrice(seller.itemsTotal)} and would like to complete the payment.`)}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 mt-2 px-4 py-2 bg-[#25D366] text-white rounded-lg hover:bg-[#128C7E] transition-colors"
+                          className="inline-flex items-center gap-2 px-4 py-2 bg-[#25D366] text-white rounded-lg hover:bg-[#128C7E] transition-colors"
                         >
                           <MessageCircle className="w-4 h-4" />
                           {language === 'sw' ? 'Fungua WhatsApp' : 'Open WhatsApp'}
@@ -339,7 +425,10 @@ const Checkout = () => {
                   {sellerPaymentInfo.map(seller => (
                     seller.bank_name && (
                       <div key={seller.id} className="bg-muted/50 rounded-lg p-4 space-y-2">
-                        <p className="font-medium">{seller.store_name}</p>
+                        <div className="flex items-center justify-between mb-2">
+                          <p className="font-medium">{seller.store_name}</p>
+                          <p className="text-primary font-semibold">{formatPrice(seller.itemsTotal)}</p>
+                        </div>
                         <div className="grid grid-cols-2 gap-2 text-sm">
                           <span className="text-muted-foreground">{language === 'sw' ? 'Benki:' : 'Bank:'}</span>
                           <span className="font-medium">{seller.bank_name}</span>
@@ -354,6 +443,32 @@ const Checkout = () => {
                       </div>
                     )
                   ))}
+                  
+                  {/* Payment proof upload section */}
+                  {orderId && (
+                    <div className="mt-6 pt-4 border-t space-y-4">
+                      <div className="flex items-center gap-2">
+                        <Upload className="w-5 h-5 text-primary" />
+                        <h3 className="font-medium">
+                          {language === 'sw' ? 'Pakia Ushahidi wa Malipo' : 'Upload Payment Proof'}
+                        </h3>
+                      </div>
+                      <p className="text-sm text-muted-foreground">
+                        {language === 'sw' 
+                          ? 'Pakia screenshot ya malipo ili muuzaji athibitishe' 
+                          : 'Upload payment screenshot so the seller can verify'}
+                      </p>
+                      {sellerPaymentInfo.map(seller => (
+                        <PaymentProofUpload
+                          key={seller.id}
+                          orderId={orderId}
+                          sellerId={seller.id}
+                          sellerName={seller.store_name}
+                          amount={seller.itemsTotal}
+                        />
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -366,7 +481,10 @@ const Checkout = () => {
                   </p>
                   {sellerPaymentInfo.map(seller => (
                     <div key={seller.id} className="bg-muted/50 rounded-lg p-4">
-                      <p className="font-medium">{seller.store_name}</p>
+                      <div className="flex items-center justify-between mb-2">
+                        <p className="font-medium">{seller.store_name}</p>
+                        <p className="text-primary font-semibold">{formatPrice(seller.itemsTotal)}</p>
+                      </div>
                       {seller.location && (
                         <div className="flex items-center gap-2 mt-2 text-sm">
                           <MapPin className="w-4 h-4 text-muted-foreground" />

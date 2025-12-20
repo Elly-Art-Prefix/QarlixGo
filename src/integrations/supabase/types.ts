@@ -179,6 +179,60 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_proofs: {
+        Row: {
+          amount: number
+          buyer_id: string
+          created_at: string
+          id: string
+          image_url: string
+          notes: string | null
+          order_id: string
+          reviewed_at: string | null
+          seller_id: string
+          status: string
+        }
+        Insert: {
+          amount: number
+          buyer_id: string
+          created_at?: string
+          id?: string
+          image_url: string
+          notes?: string | null
+          order_id: string
+          reviewed_at?: string | null
+          seller_id: string
+          status?: string
+        }
+        Update: {
+          amount?: number
+          buyer_id?: string
+          created_at?: string
+          id?: string
+          image_url?: string
+          notes?: string | null
+          order_id?: string
+          reviewed_at?: string | null
+          seller_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_proofs_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_proofs_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "sellers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_reviews: {
         Row: {
           comment: string | null
@@ -344,6 +398,7 @@ export type Database = {
       sellers: {
         Row: {
           accepts_pickup: boolean | null
+          airtel_number: string | null
           bank_account_name: string | null
           bank_account_number: string | null
           bank_name: string | null
@@ -351,6 +406,7 @@ export type Database = {
           created_at: string
           description: string | null
           description_sw: string | null
+          halopesa_number: string | null
           id: string
           is_verified: boolean | null
           location: string | null
@@ -360,6 +416,7 @@ export type Database = {
           rating: number | null
           store_name: string
           store_slug: string
+          tigopesa_number: string | null
           total_products: number | null
           total_reviews: number | null
           total_sales: number | null
@@ -369,6 +426,7 @@ export type Database = {
         }
         Insert: {
           accepts_pickup?: boolean | null
+          airtel_number?: string | null
           bank_account_name?: string | null
           bank_account_number?: string | null
           bank_name?: string | null
@@ -376,6 +434,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           description_sw?: string | null
+          halopesa_number?: string | null
           id?: string
           is_verified?: boolean | null
           location?: string | null
@@ -385,6 +444,7 @@ export type Database = {
           rating?: number | null
           store_name: string
           store_slug: string
+          tigopesa_number?: string | null
           total_products?: number | null
           total_reviews?: number | null
           total_sales?: number | null
@@ -394,6 +454,7 @@ export type Database = {
         }
         Update: {
           accepts_pickup?: boolean | null
+          airtel_number?: string | null
           bank_account_name?: string | null
           bank_account_number?: string | null
           bank_name?: string | null
@@ -401,6 +462,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           description_sw?: string | null
+          halopesa_number?: string | null
           id?: string
           is_verified?: boolean | null
           location?: string | null
@@ -410,6 +472,7 @@ export type Database = {
           rating?: number | null
           store_name?: string
           store_slug?: string
+          tigopesa_number?: string | null
           total_products?: number | null
           total_reviews?: number | null
           total_sales?: number | null
