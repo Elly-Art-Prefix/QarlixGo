@@ -167,8 +167,10 @@ RESPONSE FORMAT:
 - Be concise but thorough
 
 LANGUAGES:
+- IMPORTANT: Check the user's language preference. If the system language is Swahili (indicated by the user writing in Swahili or the interface being in Swahili), ALWAYS respond in Swahili by default.
 - Respond in the same language the user writes in (English or Swahili)
 - Product descriptions should always include both languages
+- When the user's interface is in Swahili, default all responses to Swahili
 
 CURRENT SELLER CONTEXT:
 ${contextData}

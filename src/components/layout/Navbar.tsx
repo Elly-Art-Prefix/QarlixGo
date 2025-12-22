@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, ShoppingCart, User, Menu, X, Store, Heart, LogOut } from "lucide-react";
+import { Search, ShoppingCart, User, Menu, X, Store, Heart, LogOut, Sun, Moon, Briefcase } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +18,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { useCart } from "@/lib/cart/CartContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useTheme } from "next-themes";
 
 export const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -26,6 +27,11 @@ export const Navbar = () => {
   const { user, signOut, loading } = useAuth();
   const { totalItems } = useCart();
   const navigate = useNavigate();
+  const { theme, setTheme } = useTheme();
+
+  const toggleTheme = () => {
+    setTheme(theme === 'dark' ? 'light' : 'dark');
+  };
 
   useEffect(() => {
     if (user) {
@@ -111,10 +117,19 @@ export const Navbar = () => {
             <Button variant="ghost" size="sm" asChild>
               <Link to="/products">{t.nav.deals}</Link>
             </Button>
+            <Button variant="default" size="sm" className="ml-2" asChild>
+              <Link to="/seller/setup">
+                <Briefcase className="h-4 w-4 mr-1" />
+                {language === 'sw' ? 'Kuwa Muuzaji' : 'Become Seller'}
+              </Link>
+            </Button>
           </div>
 
           {/* Actions */}
           <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" onClick={toggleTheme} title={theme === 'dark' ? 'Light mode' : 'Dark mode'}>
+              {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+            </Button>
             <LanguageSwitcher />
             
             <Button variant="ghost" size="icon" className="hidden sm:flex">
@@ -215,6 +230,11 @@ export const Navbar = () => {
               </Button>
               <Button variant="ghost" className="justify-start" asChild>
                 <Link to="/products">{t.nav.deals}</Link>
+              </Button>
+              <Button variant="default" className="justify-start" asChild>
+                <Link to="/seller/setup">
+                  <Briefcase className="h-4 w-4 mr-2" />
+                  {language === 'sw' ? 'Kuwa Muuzaji' : 'Become Seller'}</Link>
               </Button>
               {user ? (
                 <>
