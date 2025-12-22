@@ -167,9 +167,9 @@ const SellerSetup = () => {
 
   const prevStep = () => setStep(step - 1);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
+  const handleSubmit = async () => {
+    // Prevent double submission
+    if (loading) return;
     const result = setupSchema.safeParse({ 
       storeName, storeSlug, location, region, phone, email, 
       description, descriptionSw, businessType, category 
@@ -319,18 +319,15 @@ const SellerSetup = () => {
 
         <Card className="border-border/50">
           <CardContent className="p-6 md:p-8">
-            <form onSubmit={(e) => {
-              e.preventDefault();
-              // Only submit on step 3
-              if (step === 3) {
-                handleSubmit(e);
-              }
-            }} onKeyDown={(e) => {
-              // Prevent Enter key from submitting the form
-              if (e.key === 'Enter' && e.target instanceof HTMLInputElement) {
-                e.preventDefault();
-              }
-            }}>
+            <div 
+              onKeyDown={(e) => {
+                // Prevent Enter key from triggering any submission
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }
+              }}
+            >
               {/* Step 1: Store Info */}
               {step === 1 && (
                 <div className="space-y-5 animate-in fade-in duration-300">
@@ -591,7 +588,7 @@ const SellerSetup = () => {
                     <ArrowRight className="h-4 w-4 ml-2" />
                   </Button>
                 ) : (
-                  <Button type="submit" disabled={loading}>
+                  <Button type="button" disabled={loading} onClick={handleSubmit}>
                     {loading 
                       ? (language === 'sw' ? 'Inatengeneza...' : 'Creating...') 
                       : (language === 'sw' ? 'Tengeneza Duka' : 'Create Store')}
@@ -599,7 +596,7 @@ const SellerSetup = () => {
                   </Button>
                 )}
               </div>
-            </form>
+            </div>
           </CardContent>
         </Card>
       </div>
