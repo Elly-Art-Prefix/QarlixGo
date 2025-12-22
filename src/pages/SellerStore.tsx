@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MapPin, Phone, Star, Package, ShoppingBag, CheckCircle } from 'lucide-react';
 import { ReportShopDialog } from '@/components/shop/ReportShopDialog';
+import { ShareButton } from '@/components/share/ShareButton';
 
 const SellerStore = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -175,8 +176,15 @@ const SellerStore = () => {
             </p>
           )}
 
-          {/* Report Button */}
-          <div className="mt-4">
+          {/* Share & Report Buttons */}
+          <div className="mt-4 flex items-center gap-3">
+            <ShareButton 
+              url={`/store/${seller.store_slug}`}
+              title={seller.store_name}
+              text={language === 'sw' 
+                ? `Angalia duka la ${seller.store_name} kwenye soko letu!` 
+                : `Check out ${seller.store_name}'s store on our marketplace!`}
+            />
             <ReportShopDialog sellerId={seller.id} storeName={seller.store_name} />
           </div>
         </div>

@@ -1,5 +1,6 @@
-import { Link } from 'react-router-dom';
-import { Trash2, Plus, Minus, ShoppingBag, ArrowRight } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Trash2, Plus, Minus, ShoppingBag, ArrowRight, Share2, Copy, Check, MessageCircle } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { Button } from '@/components/ui/button';
@@ -8,10 +9,101 @@ import { Separator } from '@/components/ui/separator';
 import { useCart } from '@/lib/cart/CartContext';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import BuyerChatbot from '@/components/chat/BuyerChatbot';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { useToast } from '@/hooks/use-toast';
 
 const Cart = () => {
-  const { items, removeItem, updateQuantity, totalItems, totalPrice, clearCart } = useCart();
+  const { items, removeItem, updateQuantity, totalItems, totalPrice, clearCart, loadSharedCart } = useCart();
   const { language } = useLanguage();
+  const [searchParams] = useSearchParams();
+  const { toast } = useToast();
+  const [copied, setCopied] = useState(false);
+
+  // Load shared cart from URL if present
+  useEffect(() => {
+    const sharedCart = searchParams.get('shared');
+    if (sharedCart) {
+      try {
+        const cartData = JSON.parse(atob(sharedCart));
+        if (Array.isArray(cartData) && cartData.length > 0) {
+          loadSharedCart(cartData);
+          toast({
+            title: language === 'sw' ? 'Kikapu kimepakiwa!' : 'Cart loaded!',
+            description: language === 'sw' 
+              ? 'Bidhaa zilizoshirikiwa zimeongezwa kwenye kikapu chako' 
+              : 'Shared items have been added to your cart',
+          });
+          // Remove the query param after loading
+          window.history.replaceState({}, '', '/cart');
+        }
+      } catch (err) {
+        console.error('Failed to parse shared cart:', err);
+      }
+    }
+  }, [searchParams, loadSharedCart, toast, language]);
+
+  const generateShareableLink = () => {
+    const cartData = items.map(item => ({
+      productId: item.productId,
+      productName: item.productName,
+      price: item.price,
+      quantity: item.quantity,
+      image: item.image,
+      sellerId: item.sellerId,
+      sellerName: item.sellerName,
+    }));
+    const encoded = btoa(JSON.stringify(cartData));
+    return `${window.location.origin}/cart?shared=${encoded}`;
+  };
+
+  const copyCartLink = async () => {
+    try {
+      const link = generateShareableLink();
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      toast({
+        title: language === 'sw' ? 'Limenakiliwa!' : 'Copied!',
+        description: language === 'sw' ? 'Kiungo cha kikapu kimenakiliwa' : 'Cart link copied to clipboard',
+      });
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      toast({
+        title: language === 'sw' ? 'Imeshindwa' : 'Failed',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const shareCartViaWhatsApp = () => {
+    const link = generateShareableLink();
+    const text = language === 'sw' 
+      ? `Angalia kikapu changu na bidhaa ${items.length}!` 
+      : `Check out my cart with ${items.length} items!`;
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`${text}\n${link}`)}`;
+    window.open(whatsappUrl, '_blank');
+  };
+
+  const shareCartNative = async () => {
+    if (navigator.share) {
+      try {
+        const link = generateShareableLink();
+        await navigator.share({
+          title: language === 'sw' ? 'Kikapu Changu' : 'My Cart',
+          text: language === 'sw' 
+            ? `Angalia kikapu changu na bidhaa ${items.length}!` 
+            : `Check out my cart with ${items.length} items!`,
+          url: link,
+        });
+      } catch (err) {
+        // User cancelled
+      }
+    }
+  };
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('en-TZ', {
@@ -55,17 +147,45 @@ const Cart = () => {
     <div className="min-h-screen bg-background">
       <Navbar />
       <main className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
           <h1 className="text-3xl font-display font-bold">
             {language === 'sw' ? 'Kikapu Chako' : 'Your Cart'}
             <span className="ml-2 text-lg font-normal text-muted-foreground">
               ({totalItems} {language === 'sw' ? 'bidhaa' : 'items'})
             </span>
           </h1>
-          <Button variant="ghost" size="sm" onClick={clearCart} className="text-destructive hover:text-destructive">
-            <Trash2 className="w-4 h-4 mr-2" />
-            {language === 'sw' ? 'Futa Zote' : 'Clear All'}
-          </Button>
+          <div className="flex items-center gap-2">
+            {/* Share Cart Button */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-2">
+                  <Share2 className="w-4 h-4" />
+                  {language === 'sw' ? 'Shiriki' : 'Share'}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem onClick={copyCartLink} className="gap-2 cursor-pointer">
+                  {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+                  {language === 'sw' ? 'Nakili Kiungo' : 'Copy Link'}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={shareCartViaWhatsApp} className="gap-2 cursor-pointer">
+                  <MessageCircle className="h-4 w-4" />
+                  WhatsApp
+                </DropdownMenuItem>
+                {typeof navigator !== 'undefined' && navigator.share && (
+                  <DropdownMenuItem onClick={shareCartNative} className="gap-2 cursor-pointer">
+                    <Share2 className="h-4 w-4" />
+                    {language === 'sw' ? 'Zaidi...' : 'More...'}
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            
+            <Button variant="ghost" size="sm" onClick={clearCart} className="text-destructive hover:text-destructive">
+              <Trash2 className="w-4 h-4 mr-2" />
+              {language === 'sw' ? 'Futa Zote' : 'Clear All'}
+            </Button>
+          </div>
         </div>
 
         <div className="grid lg:grid-cols-3 gap-8">

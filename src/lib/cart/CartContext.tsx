@@ -16,6 +16,7 @@ interface CartContextType {
   removeItem: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
+  loadSharedCart: (sharedItems: CartItem[]) => void;
   totalItems: number;
   totalPrice: number;
 }
@@ -81,6 +82,25 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     setItems([]);
   };
 
+  const loadSharedCart = (sharedItems: CartItem[]) => {
+    // Merge shared items with existing cart
+    setItems(prev => {
+      const merged = [...prev];
+      sharedItems.forEach(sharedItem => {
+        const existingIndex = merged.findIndex(i => i.productId === sharedItem.productId);
+        if (existingIndex >= 0) {
+          merged[existingIndex] = {
+            ...merged[existingIndex],
+            quantity: merged[existingIndex].quantity + sharedItem.quantity,
+          };
+        } else {
+          merged.push(sharedItem);
+        }
+      });
+      return merged;
+    });
+  };
+
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
@@ -92,6 +112,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         removeItem,
         updateQuantity,
         clearCart,
+        loadSharedCart,
         totalItems,
         totalPrice,
       }}
