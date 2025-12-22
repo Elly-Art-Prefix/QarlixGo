@@ -17,7 +17,7 @@ interface LanguageProviderProps {
 export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) => {
   const [language, setLanguageState] = useState<Language>(() => {
     const saved = localStorage.getItem('marketplace-language');
-    return (saved as Language) || 'en';
+    return (saved as Language) || 'sw';
   });
 
   const setLanguage = (lang: Language) => {
