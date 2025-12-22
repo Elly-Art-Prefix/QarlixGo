@@ -242,8 +242,10 @@ ${visualSearchContext}
    - Payment: M-Pesa, Tigo Pesa, Cash on Delivery
 
 ## RESPONSE LANGUAGE:
+- IMPORTANT: Check the user's language preference. If the system language is Swahili (indicated by the user writing in Swahili or the interface being in Swahili), ALWAYS respond in Swahili by default.
 - Respond in the same language the user writes in (English or Swahili)
 - If user writes in Swahili, use Swahili product names (name_sw) when available
+- When showing products to Swahili users, prioritize Swahili names and descriptions
 
 ## CURRENT DATABASE CONTEXT:
 ${contextData}

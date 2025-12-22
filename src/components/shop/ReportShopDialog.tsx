@@ -88,9 +88,10 @@ export const ReportShopDialog = ({ sellerId, storeName }: ReportShopDialogProps)
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-destructive">
-          <Flag className="h-4 w-4 mr-1" />
-          {language === 'sw' ? 'Ripoti' : 'Report'}
+        <Button variant="destructive" size="sm" className="gap-1">
+          <span>🚨</span>
+          <Flag className="h-4 w-4" />
+          {language === 'sw' ? 'Ripoti Duka' : 'Report Shop'}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
