@@ -62,6 +62,20 @@ export const ReportShopDialog = ({ sellerId, storeName }: ReportShopDialogProps)
       console.error('Error submitting report:', error);
       toast.error(language === 'sw' ? 'Imeshindikana kutuma ripoti' : 'Failed to submit report');
     } else {
+      // Notify admins via edge function
+      try {
+        await supabase.functions.invoke('notify-admin-report', {
+          body: {
+            seller_name: storeName,
+            reason,
+            description: description.trim() || undefined,
+          },
+        });
+      } catch (notifyError) {
+        console.error('Error notifying admins:', notifyError);
+        // Don't fail the report submission if notification fails
+      }
+      
       toast.success(language === 'sw' ? 'Ripoti imetumwa!' : 'Report submitted!');
       setOpen(false);
       setReason('');
