@@ -39,6 +39,8 @@ import AdminReports from "./pages/admin/AdminReports";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminEmails from "./pages/admin/AdminEmails";
 import AdminSettings from "./pages/admin/AdminSettings";
+import AdminEarnings from "./pages/admin/AdminEarnings";
+import AdminSubscriptions from "./pages/admin/AdminSubscriptions";
 
 const queryClient = new QueryClient();
 
@@ -84,6 +86,8 @@ const App = () => (
                     <Route path="products" element={<AdminProducts />} />
                     <Route path="orders" element={<AdminOrders />} />
                     <Route path="reports" element={<AdminReports />} />
+                    <Route path="earnings" element={<AdminEarnings />} />
+                    <Route path="subscriptions" element={<AdminSubscriptions />} />
                     <Route path="analytics" element={<AdminAnalytics />} />
                     <Route path="emails" element={<AdminEmails />} />
                     <Route path="settings" element={<AdminSettings />} />

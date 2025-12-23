@@ -73,6 +73,57 @@ export type Database = {
           },
         ]
       }
+      featured_listings: {
+        Row: {
+          created_at: string
+          ends_at: string
+          id: string
+          is_active: boolean | null
+          position: string
+          price_paid: number
+          product_id: string | null
+          seller_id: string | null
+          starts_at: string
+        }
+        Insert: {
+          created_at?: string
+          ends_at: string
+          id?: string
+          is_active?: boolean | null
+          position: string
+          price_paid: number
+          product_id?: string | null
+          seller_id?: string | null
+          starts_at?: string
+        }
+        Update: {
+          created_at?: string
+          ends_at?: string
+          id?: string
+          is_active?: boolean | null
+          position?: string
+          price_paid?: number
+          product_id?: string | null
+          seller_id?: string | null
+          starts_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "featured_listings_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "featured_listings_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "sellers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_items: {
         Row: {
           created_at: string
@@ -232,6 +283,75 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      platform_earnings: {
+        Row: {
+          amount: number
+          created_at: string
+          description: string | null
+          earning_type: string
+          id: string
+          order_id: string | null
+          seller_id: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          description?: string | null
+          earning_type: string
+          id?: string
+          order_id?: string | null
+          seller_id?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          description?: string | null
+          earning_type?: string
+          id?: string
+          order_id?: string | null
+          seller_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_earnings_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "platform_earnings_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "sellers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      platform_settings: {
+        Row: {
+          description: string | null
+          id: string
+          key: string
+          updated_at: string
+          value: string
+        }
+        Insert: {
+          description?: string | null
+          id?: string
+          key: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          description?: string | null
+          id?: string
+          key?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
       }
       product_reviews: {
         Row: {
@@ -430,6 +550,9 @@ export type Database = {
           rating: number | null
           store_name: string
           store_slug: string
+          subscription_expires_at: string | null
+          subscription_plan_id: string | null
+          subscription_status: string | null
           suspended_at: string | null
           suspension_reason: string | null
           tigopesa_number: string | null
@@ -461,6 +584,9 @@ export type Database = {
           rating?: number | null
           store_name: string
           store_slug: string
+          subscription_expires_at?: string | null
+          subscription_plan_id?: string | null
+          subscription_status?: string | null
           suspended_at?: string | null
           suspension_reason?: string | null
           tigopesa_number?: string | null
@@ -492,6 +618,9 @@ export type Database = {
           rating?: number | null
           store_name?: string
           store_slug?: string
+          subscription_expires_at?: string | null
+          subscription_plan_id?: string | null
+          subscription_status?: string | null
           suspended_at?: string | null
           suspension_reason?: string | null
           tigopesa_number?: string | null
@@ -502,7 +631,15 @@ export type Database = {
           user_id?: string
           whatsapp_number?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "sellers_subscription_plan_id_fkey"
+            columns: ["subscription_plan_id"]
+            isOneToOne: false
+            referencedRelation: "subscription_plans"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       shop_reports: {
         Row: {
@@ -547,6 +684,108 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      subscription_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          payment_method: string | null
+          payment_proof_url: string | null
+          period_type: string
+          plan_id: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          seller_id: string | null
+          status: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          payment_method?: string | null
+          payment_proof_url?: string | null
+          period_type: string
+          plan_id?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          seller_id?: string | null
+          status?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          payment_method?: string | null
+          payment_proof_url?: string | null
+          period_type?: string
+          plan_id?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          seller_id?: string | null
+          status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscription_payments_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "subscription_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subscription_payments_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "sellers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      subscription_plans: {
+        Row: {
+          advanced_analytics: boolean | null
+          commission_rate: number
+          created_at: string
+          featured_listings: number | null
+          id: string
+          is_active: boolean | null
+          max_products: number | null
+          name: string
+          name_sw: string
+          price_monthly: number
+          price_yearly: number
+          priority_support: boolean | null
+        }
+        Insert: {
+          advanced_analytics?: boolean | null
+          commission_rate?: number
+          created_at?: string
+          featured_listings?: number | null
+          id?: string
+          is_active?: boolean | null
+          max_products?: number | null
+          name: string
+          name_sw: string
+          price_monthly?: number
+          price_yearly?: number
+          priority_support?: boolean | null
+        }
+        Update: {
+          advanced_analytics?: boolean | null
+          commission_rate?: number
+          created_at?: string
+          featured_listings?: number | null
+          id?: string
+          is_active?: boolean | null
+          max_products?: number | null
+          name?: string
+          name_sw?: string
+          price_monthly?: number
+          price_yearly?: number
+          priority_support?: boolean | null
+        }
+        Relationships: []
       }
       user_roles: {
         Row: {
