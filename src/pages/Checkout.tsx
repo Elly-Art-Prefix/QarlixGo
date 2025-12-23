@@ -51,7 +51,9 @@ const Checkout = () => {
   
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState<'shipping' | 'payment' | 'confirmation'>('shipping');
-  const [paymentMethod, setPaymentMethod] = useState<'direct' | 'whatsapp' | 'bank' | 'pickup' | 'cod'>('direct');
+  const [paymentMethod, setPaymentMethod] = useState<'clickpesa' | 'direct' | 'whatsapp' | 'bank' | 'pickup' | 'cod'>('clickpesa');
+  const [clickpesaLoading, setClickpesaLoading] = useState(false);
+  const [clickpesaPhone, setClickpesaPhone] = useState('');
   const [paymentPhone, setPaymentPhone] = useState('');
   const [orderId, setOrderId] = useState<string | null>(null);
   const [orderNumber, setOrderNumber] = useState<string>('');
@@ -714,7 +716,69 @@ const Checkout = () => {
 
                 <form onSubmit={handlePaymentSubmit} className="space-y-6">
                   <RadioGroup value={paymentMethod} onValueChange={(v) => setPaymentMethod(v as any)}>
-                    {/* Direct to Seller (M-Pesa) */}
+                    {/* ClickPesa Mobile Money - Recommended */}
+                    <div className={`border-2 rounded-lg p-4 cursor-pointer transition-colors ${paymentMethod === 'clickpesa' ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'}`}>
+                      <div className="flex items-center gap-3">
+                        <RadioGroupItem value="clickpesa" id="clickpesa" />
+                        <Label htmlFor="clickpesa" className="flex-1 cursor-pointer">
+                          <div className="flex items-center gap-3">
+                            <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg flex items-center justify-center">
+                              <Smartphone className="w-6 h-6 text-white" />
+                            </div>
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2">
+                                <p className="font-medium">{language === 'sw' ? 'Lipa na Simu' : 'Mobile Money'}</p>
+                                <span className="text-xs bg-primary/20 text-primary px-2 py-0.5 rounded-full font-medium">
+                                  {language === 'sw' ? 'Haraka' : 'Instant'}
+                                </span>
+                              </div>
+                              <p className="text-sm text-muted-foreground">
+                                M-Pesa, Tigo-Pesa, Airtel Money, Halopesa
+                              </p>
+                            </div>
+                          </div>
+                        </Label>
+                      </div>
+                      
+                      {paymentMethod === 'clickpesa' && (
+                        <div className="mt-4 pl-7 space-y-3">
+                          <div className="grid grid-cols-4 gap-2">
+                            {['mpesa', 'tigopesa', 'airtel', 'halopesa'].map(method => (
+                              <button
+                                key={method}
+                                type="button"
+                                onClick={() => setClickpesaPhone(prev => prev)}
+                                className="p-2 text-xs font-medium border rounded-lg hover:bg-muted/50 transition-colors"
+                              >
+                                {method === 'mpesa' && 'M-Pesa'}
+                                {method === 'tigopesa' && 'Tigo-Pesa'}
+                                {method === 'airtel' && 'Airtel'}
+                                {method === 'halopesa' && 'Halopesa'}
+                              </button>
+                            ))}
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="clickpesaPhone" className="text-sm">
+                              {language === 'sw' ? 'Namba ya Simu' : 'Phone Number'}
+                            </Label>
+                            <Input
+                              id="clickpesaPhone"
+                              type="tel"
+                              placeholder="0712 345 678"
+                              value={clickpesaPhone || shippingAddress.phone}
+                              onChange={(e) => setClickpesaPhone(e.target.value)}
+                            />
+                            <p className="text-xs text-muted-foreground">
+                              {language === 'sw' 
+                                ? 'Utapokea ombi la kuthibitisha malipo kwenye simu yako' 
+                                : 'You will receive a payment prompt on your phone'}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Direct to Seller (Manual M-Pesa) */}
                     <div className={`border rounded-lg p-4 cursor-pointer transition-colors ${paymentMethod === 'direct' ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'}`}>
                       <div className="flex items-center gap-3">
                         <RadioGroupItem value="direct" id="direct" />

@@ -14,3 +14,18 @@ verify_jwt = false
 
 [functions.notify-admin-report]
 verify_jwt = false
+
+[functions.notify-seller-order]
+verify_jwt = false
+
+[functions.featured-expiry-notify]
+verify_jwt = false
+
+[functions.clickpesa-payment]
+verify_jwt = true
+
+[functions.clickpesa-callback]
+verify_jwt = false
+
+[functions.generate-commission-invoices]
+verify_jwt = false
