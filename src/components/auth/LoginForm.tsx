@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { z } from 'zod';
 import { Store, Mail, Lock, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -18,11 +18,15 @@ const loginSchema = z.object({
 
 export const LoginForm: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { signIn } = useAuth();
   const { language } = useLanguage();
   const t = authTranslations[language].login;
   const errors = authTranslations[language].errors;
   const success = authTranslations[language].success;
+
+  // Get the redirect path from state or default to home
+  const from = (location.state as { from?: string })?.from || '/';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -52,7 +56,7 @@ export const LoginForm: React.FC = () => {
     }
 
     toast.success(success.loggedIn);
-    navigate('/');
+    navigate(from, { replace: true });
   };
 
   return (

@@ -20,7 +20,7 @@ const AdminDashboard: React.FC = () => {
   useEffect(() => {
     const checkAdminRole = async () => {
       if (!user) {
-        navigate('/auth/login');
+        navigate('/auth/login', { state: { from: '/admin' } });
         return;
       }
 
