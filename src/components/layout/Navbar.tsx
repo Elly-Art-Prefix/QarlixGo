@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, ShoppingCart, User, Menu, X, Store, Heart, LogOut, Sun, Moon, Briefcase } from "lucide-react";
+import { Search, ShoppingCart, User, Menu, X, Store, Heart, LogOut, Sun, Moon, Briefcase, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +23,7 @@ import { useTheme } from "next-themes";
 export const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [accountType, setAccountType] = useState<'buyer' | 'seller' | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const { t, language } = useLanguage();
   const { user, signOut, loading } = useAuth();
   const { totalItems } = useCart();
@@ -36,8 +37,10 @@ export const Navbar = () => {
   useEffect(() => {
     if (user) {
       fetchAccountType();
+      checkAdminRole();
     } else {
       setAccountType(null);
+      setIsAdmin(false);
     }
   }, [user]);
 
@@ -51,6 +54,17 @@ export const Navbar = () => {
     if (data) {
       setAccountType(data.account_type);
     }
+  };
+
+  const checkAdminRole = async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from('user_roles')
+      .select('role')
+      .eq('user_id', user.id)
+      .eq('role', 'admin')
+      .maybeSingle();
+    setIsAdmin(!!data);
   };
 
   const handleSignOut = async () => {
@@ -169,6 +183,17 @@ export const Navbar = () => {
                       {user.email}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
+                    {isAdmin && (
+                      <>
+                        <DropdownMenuItem asChild>
+                          <Link to="/admin" className="cursor-pointer text-primary font-medium">
+                            <Shield className="h-4 w-4 mr-2" />
+                            {language === 'sw' ? 'Paneli ya Admin' : 'Admin Panel'}
+                          </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                      </>
+                    )}
                     <DropdownMenuItem asChild>
                       <Link to={getDashboardLink()} className="cursor-pointer">
                         {(() => { const Icon = getDashboardIcon(); return <Icon className="h-4 w-4 mr-2" />; })()}
