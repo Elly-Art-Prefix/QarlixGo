@@ -64,6 +64,7 @@ const AdminDashboard: React.FC = () => {
     { icon: ShoppingCart, label: 'Orders', path: '/admin/orders' },
     { icon: Flag, label: 'Reports', path: '/admin/reports', badge: pendingReports },
     { icon: DollarSign, label: 'Earnings', path: '/admin/earnings' },
+    { icon: DollarSign, label: 'Commissions', path: '/admin/commissions' },
     { icon: CreditCard, label: 'Subscriptions', path: '/admin/subscriptions' },
     { icon: Sparkles, label: 'Featured', path: '/admin/featured' },
     { icon: BarChart3, label: 'Analytics', path: '/admin/analytics' },

@@ -73,6 +73,59 @@ export type Database = {
           },
         ]
       }
+      commission_invoices: {
+        Row: {
+          created_at: string
+          due_date: string
+          id: string
+          invoice_number: string
+          paid_at: string | null
+          payment_reference: string | null
+          period_end: string
+          period_start: string
+          seller_id: string
+          status: string
+          total_commission: number
+          total_sales: number
+        }
+        Insert: {
+          created_at?: string
+          due_date: string
+          id?: string
+          invoice_number: string
+          paid_at?: string | null
+          payment_reference?: string | null
+          period_end: string
+          period_start: string
+          seller_id: string
+          status?: string
+          total_commission?: number
+          total_sales?: number
+        }
+        Update: {
+          created_at?: string
+          due_date?: string
+          id?: string
+          invoice_number?: string
+          paid_at?: string | null
+          payment_reference?: string | null
+          period_end?: string
+          period_start?: string
+          seller_id?: string
+          status?: string
+          total_commission?: number
+          total_sales?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "commission_invoices_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "sellers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       featured_listings: {
         Row: {
           created_at: string
@@ -280,6 +333,65 @@ export type Database = {
             columns: ["seller_id"]
             isOneToOne: false
             referencedRelation: "sellers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payment_transactions: {
+        Row: {
+          amount: number
+          buyer_id: string
+          clickpesa_order_reference: string | null
+          clickpesa_reference: string | null
+          created_at: string
+          currency: string
+          error_message: string | null
+          id: string
+          metadata: Json | null
+          order_id: string | null
+          payment_method: string
+          phone_number: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          buyer_id: string
+          clickpesa_order_reference?: string | null
+          clickpesa_reference?: string | null
+          created_at?: string
+          currency?: string
+          error_message?: string | null
+          id?: string
+          metadata?: Json | null
+          order_id?: string | null
+          payment_method: string
+          phone_number?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          buyer_id?: string
+          clickpesa_order_reference?: string | null
+          clickpesa_reference?: string | null
+          created_at?: string
+          currency?: string
+          error_message?: string | null
+          id?: string
+          metadata?: Json | null
+          order_id?: string | null
+          payment_method?: string
+          phone_number?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_transactions_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
             referencedColumns: ["id"]
           },
         ]
@@ -527,6 +639,70 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      seller_commissions: {
+        Row: {
+          commission_amount: number
+          commission_rate: number
+          created_at: string
+          id: string
+          invoice_id: string | null
+          order_id: string
+          order_item_id: string | null
+          order_total: number
+          paid_at: string | null
+          seller_id: string
+          status: string
+        }
+        Insert: {
+          commission_amount: number
+          commission_rate?: number
+          created_at?: string
+          id?: string
+          invoice_id?: string | null
+          order_id: string
+          order_item_id?: string | null
+          order_total: number
+          paid_at?: string | null
+          seller_id: string
+          status?: string
+        }
+        Update: {
+          commission_amount?: number
+          commission_rate?: number
+          created_at?: string
+          id?: string
+          invoice_id?: string | null
+          order_id?: string
+          order_item_id?: string | null
+          order_total?: number
+          paid_at?: string | null
+          seller_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seller_commissions_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seller_commissions_order_item_id_fkey"
+            columns: ["order_item_id"]
+            isOneToOne: false
+            referencedRelation: "order_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seller_commissions_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "sellers"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       sellers: {
         Row: {
