@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate, Outlet, useLocation } from 'react-router-dom';
 import { 
   Store, Package, ShoppingCart, BarChart3, Settings, Plus, 
-  Menu, X, LogOut, Home, DollarSign, Users, TrendingUp 
+  Menu, X, LogOut, Home, DollarSign, Users, TrendingUp, Sparkles 
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth/AuthContext';
@@ -33,6 +33,7 @@ const SellerDashboard = () => {
     { path: '/seller', icon: BarChart3, label: language === 'sw' ? 'Muhtasari' : 'Overview', exact: true },
     { path: '/seller/products', icon: Package, label: language === 'sw' ? 'Bidhaa' : 'Products' },
     { path: '/seller/orders', icon: ShoppingCart, label: language === 'sw' ? 'Maagizo' : 'Orders' },
+    { path: '/seller/featured', icon: Sparkles, label: language === 'sw' ? 'Tangazo' : 'Featured' },
     { path: '/seller/analytics', icon: TrendingUp, label: language === 'sw' ? 'Uchambuzi' : 'Analytics' },
     { path: '/seller/payments', icon: DollarSign, label: language === 'sw' ? 'Malipo' : 'Payments' },
     { path: '/seller/settings', icon: Settings, label: language === 'sw' ? 'Mipangilio' : 'Settings' },
