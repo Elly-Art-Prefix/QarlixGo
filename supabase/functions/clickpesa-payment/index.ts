@@ -15,9 +15,8 @@ interface PaymentRequest {
 }
 
 interface ClickPesaTokenResponse {
-  access_token: string;
-  token_type: string;
-  expires_in: number;
+  success: boolean;
+  token: string;
 }
 
 interface ClickPesaPaymentResponse {
@@ -30,26 +29,24 @@ interface ClickPesaPaymentResponse {
   };
 }
 
-// Get ClickPesa auth token
+// Get ClickPesa auth token using headers (per official docs)
 async function getClickPesaToken(): Promise<string> {
-  const clientId = Deno.env.get('CLICKPESA_API_KEY'); // Client ID
-  const apiKey = Deno.env.get('CLICKPESA_SECRET_KEY'); // API Secret Key
+  const clientId = Deno.env.get('CLICKPESA_API_KEY'); // Client ID from dashboard
+  const apiKey = Deno.env.get('CLICKPESA_SECRET_KEY'); // API Key from dashboard
 
   if (!clientId || !apiKey) {
     throw new Error('ClickPesa API credentials not configured');
   }
 
-  console.log('Authenticating with ClickPesa...');
+  console.log('Authenticating with ClickPesa using headers...');
 
-  const response = await fetch('https://api.clickpesa.com/v2/auth/token', {
+  // Per ClickPesa docs: POST to /third-parties/generate-token with client-id and api-key headers
+  const response = await fetch('https://api.clickpesa.com/third-parties/generate-token', {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/json',
+      'client-id': clientId,
+      'api-key': apiKey,
     },
-    body: JSON.stringify({
-      client_id: clientId,
-      api_key: apiKey,
-    }),
   });
 
   if (!response.ok) {
@@ -59,8 +56,13 @@ async function getClickPesaToken(): Promise<string> {
   }
 
   const data: ClickPesaTokenResponse = await response.json();
+  
+  if (!data.success || !data.token) {
+    throw new Error('ClickPesa authentication failed: Invalid response');
+  }
+  
   console.log('ClickPesa authentication successful');
-  return data.access_token;
+  return data.token;
 }
 
 // Map payment method to ClickPesa network
