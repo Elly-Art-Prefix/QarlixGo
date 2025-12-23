@@ -6,131 +6,108 @@
 
 @layer base {
   :root {
-    --background: 45 15% 97%;
-    --foreground: 35 25% 10%;
+    --background: 210 20% 98%;
+    --foreground: 222 47% 11%;
 
     --card: 0 0% 100%;
-    --card-foreground: 35 25% 10%;
+    --card-foreground: 222 47% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 35 25% 10%;
+    --popover-foreground: 222 47% 11%;
 
-    /* Gold theme */
-    --primary: 43 74% 49%;
-    --primary-foreground: 35 25% 10%;
+    --primary: 152 76% 45%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 45 20% 94%;
-    --secondary-foreground: 35 25% 10%;
+    --secondary: 180 25% 95%;
+    --secondary-foreground: 222 47% 11%;
 
-    --muted: 45 15% 92%;
-    --muted-foreground: 35 10% 45%;
+    --muted: 180 20% 94%;
+    --muted-foreground: 180 10% 46%;
 
-    --accent: 45 25% 90%;
-    --accent-foreground: 35 25% 10%;
+    --accent: 180 25% 92%;
+    --accent-foreground: 222 47% 11%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 45 15% 85%;
-    --input: 45 15% 85%;
-    --ring: 43 74% 49%;
+    --border: 180 20% 88%;
+    --input: 180 20% 88%;
+    --ring: 152 76% 45%;
 
     --radius: 0.75rem;
 
-    /* Custom marketplace tokens - Gold Theme */
-    --marketplace-navy: 35 30% 8%;
-    --marketplace-slate: 35 20% 20%;
-    --marketplace-primary: 43 74% 49%;
-    --marketplace-primary-light: 43 74% 60%;
-    --marketplace-gold: 43 74% 49%;
-    --marketplace-gold-light: 48 80% 58%;
-    --marketplace-silver: 220 10% 65%;
-    --marketplace-silver-light: 220 10% 78%;
+    /* Custom marketplace tokens - Tech AI Green Theme */
+    --marketplace-navy: 180 40% 8%;
+    --marketplace-slate: 180 25% 20%;
+    --marketplace-primary: 152 76% 45%;
+    --marketplace-primary-light: 152 76% 55%;
+    --marketplace-cyber: 165 82% 51%;
+    --marketplace-teal: 174 72% 47%;
     --marketplace-success: 142 71% 45%;
     --marketplace-warning: 38 92% 50%;
 
-    /* Gradients - Gold Theme */
-    --gradient-hero: linear-gradient(135deg, hsl(35 30% 8%) 0%, hsl(35 25% 12%) 50%, hsl(40 20% 15%) 100%);
-    --gradient-primary: linear-gradient(135deg, hsl(43 74% 49%) 0%, hsl(48 80% 58%) 100%);
-    --gradient-silver: linear-gradient(135deg, hsl(220 10% 65%) 0%, hsl(220 10% 78%) 100%);
-    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(45 20% 98%) 100%);
-    --gradient-subtle: linear-gradient(180deg, hsl(45 20% 97%) 0%, hsl(45 15% 94%) 100%);
+    /* Gradients - Tech AI Theme */
+    --gradient-hero: linear-gradient(135deg, hsl(180 40% 8%) 0%, hsl(180 35% 12%) 50%, hsl(165 30% 15%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(152 76% 45%) 0%, hsl(165 82% 51%) 100%);
+    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(180 25% 98%) 100%);
+    --gradient-subtle: linear-gradient(180deg, hsl(180 25% 97%) 0%, hsl(180 20% 94%) 100%);
 
     /* Shadows */
-    --shadow-sm: 0 1px 2px 0 hsl(35 30% 8% / 0.05);
-    --shadow-md: 0 4px 6px -1px hsl(35 30% 8% / 0.07), 0 2px 4px -2px hsl(35 30% 8% / 0.05);
-    --shadow-lg: 0 10px 15px -3px hsl(35 30% 8% / 0.08), 0 4px 6px -4px hsl(35 30% 8% / 0.05);
-    --shadow-xl: 0 20px 25px -5px hsl(35 30% 8% / 0.1), 0 8px 10px -6px hsl(35 30% 8% / 0.05);
-    --shadow-glow: 0 0 40px hsl(43 74% 49% / 0.3);
-    --shadow-card-hover: 0 20px 40px -10px hsl(35 30% 8% / 0.15);
+    --shadow-sm: 0 1px 2px 0 hsl(180 40% 8% / 0.05);
+    --shadow-md: 0 4px 6px -1px hsl(180 40% 8% / 0.07), 0 2px 4px -2px hsl(180 40% 8% / 0.05);
+    --shadow-lg: 0 10px 15px -3px hsl(180 40% 8% / 0.08), 0 4px 6px -4px hsl(180 40% 8% / 0.05);
+    --shadow-xl: 0 20px 25px -5px hsl(180 40% 8% / 0.1), 0 8px 10px -6px hsl(180 40% 8% / 0.05);
+    --shadow-glow: 0 0 40px hsl(152 76% 45% / 0.3);
+    --shadow-card-hover: 0 20px 40px -10px hsl(180 40% 8% / 0.15);
 
     /* Sidebar defaults */
-    --sidebar-background: 45 15% 98%;
-    --sidebar-foreground: 35 20% 26%;
-    --sidebar-primary: 43 74% 49%;
-    --sidebar-primary-foreground: 35 25% 10%;
-    --sidebar-accent: 45 15% 95%;
-    --sidebar-accent-foreground: 35 20% 10%;
-    --sidebar-border: 45 13% 91%;
-    --sidebar-ring: 43 74% 49%;
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 180 13% 91%;
+    --sidebar-ring: 152 76% 45%;
   }
 
   .dark {
-    --background: 35 30% 6%;
-    --foreground: 45 30% 98%;
+    --background: 180 40% 6%;
+    --foreground: 180 40% 98%;
 
-    --card: 35 30% 8%;
-    --card-foreground: 45 30% 98%;
+    --card: 180 40% 8%;
+    --card-foreground: 180 40% 98%;
 
-    --popover: 35 30% 8%;
-    --popover-foreground: 45 30% 98%;
+    --popover: 180 40% 8%;
+    --popover-foreground: 180 40% 98%;
 
-    --primary: 43 74% 49%;
-    --primary-foreground: 35 25% 10%;
+    --primary: 152 76% 45%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 35 20% 15%;
-    --secondary-foreground: 45 30% 98%;
+    --secondary: 180 25% 15%;
+    --secondary-foreground: 180 40% 98%;
 
-    --muted: 35 20% 15%;
-    --muted-foreground: 35 15% 60%;
+    --muted: 180 25% 15%;
+    --muted-foreground: 180 15% 60%;
 
-    --accent: 35 20% 18%;
-    --accent-foreground: 45 30% 98%;
+    --accent: 180 25% 18%;
+    --accent-foreground: 180 40% 98%;
 
     --destructive: 0 62% 30%;
-    --destructive-foreground: 45 30% 98%;
+    --destructive-foreground: 180 40% 98%;
 
-    --border: 35 20% 18%;
-    --input: 35 20% 18%;
-    --ring: 43 74% 49%;
+    --border: 180 25% 18%;
+    --input: 180 25% 18%;
+    --ring: 152 76% 45%;
 
-    --sidebar-background: 35 30% 8%;
-    --sidebar-foreground: 45 15% 95%;
-    --sidebar-primary: 43 74% 49%;
-    --sidebar-primary-foreground: 35 25% 10%;
-    --sidebar-accent: 35 20% 15%;
-    --sidebar-accent-foreground: 45 15% 95%;
-    --sidebar-border: 35 20% 18%;
-    --sidebar-ring: 43 74% 49%;
-  }
-
-  /* Silver theme variant */
-  .theme-silver {
-    --primary: 220 10% 50%;
-    --primary-foreground: 0 0% 100%;
-    --ring: 220 10% 50%;
-    --marketplace-primary: 220 10% 50%;
-    --marketplace-primary-light: 220 10% 65%;
-    --gradient-primary: linear-gradient(135deg, hsl(220 10% 50%) 0%, hsl(220 10% 65%) 100%);
-    --shadow-glow: 0 0 40px hsl(220 10% 50% / 0.3);
-    --sidebar-primary: 220 10% 50%;
-    --sidebar-ring: 220 10% 50%;
-  }
-
-  .theme-silver.dark {
-    --primary: 220 10% 65%;
-    --primary-foreground: 35 25% 10%;
-    --ring: 220 10% 65%;
+    --sidebar-background: 180 40% 8%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 152 76% 45%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 180 25% 15%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 180 25% 18%;
+    --sidebar-ring: 152 76% 45%;
   }
 }
 
@@ -157,10 +134,6 @@
   .coral-gradient,
   .primary-gradient {
     background: var(--gradient-primary);
-  }
-
-  .silver-gradient {
-    background: var(--gradient-silver);
   }
 
   .card-gradient {
