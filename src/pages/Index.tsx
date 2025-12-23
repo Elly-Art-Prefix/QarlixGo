@@ -2,6 +2,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { HeroSection } from "@/components/home/HeroSection";
 import { CategoriesSection } from "@/components/home/CategoriesSection";
+import { PromotedListingsCarousel } from "@/components/home/PromotedListingsCarousel";
 import { FeaturedProducts } from "@/components/home/FeaturedProducts";
 import { SellerSpotlight } from "@/components/home/SellerSpotlight";
 import { StatsSection } from "@/components/home/StatsSection";
@@ -15,6 +16,7 @@ const Index = () => {
       <main>
         <HeroSection />
         <CategoriesSection />
+        <PromotedListingsCarousel />
         <FeaturedProducts />
         <SellerSpotlight />
         <StatsSection />
