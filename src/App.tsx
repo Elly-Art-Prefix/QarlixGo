@@ -43,6 +43,7 @@ import AdminSettings from "./pages/admin/AdminSettings";
 import AdminEarnings from "./pages/admin/AdminEarnings";
 import AdminSubscriptions from "./pages/admin/AdminSubscriptions";
 import AdminFeaturedListings from "./pages/admin/AdminFeaturedListings";
+import AdminCommissions from "./pages/admin/AdminCommissions";
 
 const queryClient = new QueryClient();
 
@@ -90,6 +91,7 @@ const App = () => (
                     <Route path="orders" element={<AdminOrders />} />
                     <Route path="reports" element={<AdminReports />} />
                     <Route path="earnings" element={<AdminEarnings />} />
+                    <Route path="commissions" element={<AdminCommissions />} />
                     <Route path="subscriptions" element={<AdminSubscriptions />} />
                     <Route path="featured" element={<AdminFeaturedListings />} />
                     <Route path="analytics" element={<AdminAnalytics />} />
