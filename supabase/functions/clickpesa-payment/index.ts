@@ -32,32 +32,34 @@ interface ClickPesaPaymentResponse {
 
 // Get ClickPesa auth token
 async function getClickPesaToken(): Promise<string> {
-  const apiKey = Deno.env.get('CLICKPESA_API_KEY');
-  const secretKey = Deno.env.get('CLICKPESA_SECRET_KEY');
+  const clientId = Deno.env.get('CLICKPESA_API_KEY'); // Client ID
+  const apiKey = Deno.env.get('CLICKPESA_SECRET_KEY'); // API Secret Key
 
-  if (!apiKey || !secretKey) {
+  if (!clientId || !apiKey) {
     throw new Error('ClickPesa API credentials not configured');
   }
 
-  const response = await fetch('https://api.clickpesa.com/v1/auth/token', {
+  console.log('Authenticating with ClickPesa...');
+
+  const response = await fetch('https://api.clickpesa.com/v2/auth/token', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      client_id: apiKey,
-      client_secret: secretKey,
-      grant_type: 'client_credentials',
+      client_id: clientId,
+      api_key: apiKey,
     }),
   });
 
   if (!response.ok) {
     const error = await response.text();
     console.error('ClickPesa auth error:', error);
-    throw new Error('Failed to authenticate with ClickPesa');
+    throw new Error('Failed to authenticate with ClickPesa: ' + error);
   }
 
   const data: ClickPesaTokenResponse = await response.json();
+  console.log('ClickPesa authentication successful');
   return data.access_token;
 }
 
@@ -187,50 +189,20 @@ Deno.serve(async (req) => {
     const accessToken = await getClickPesaToken();
     console.log('ClickPesa authentication successful');
 
-    // Step 1: Preview/Validate the payment request
-    const previewResponse = await fetch('https://api.clickpesa.com/v1/payments/ussd-push/preview', {
+    // Initiate USSD Push payment via ClickPesa v2 API
+    const initiateResponse = await fetch('https://api.clickpesa.com/v2/payment-gateway/ussd-push', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${accessToken}`,
       },
       body: JSON.stringify({
-        amount,
+        amount: Math.round(amount),
         currency: 'TZS',
-        phone_number: formattedPhone,
+        msisdn: formattedPhone,
         network: getNetworkCode(paymentMethod),
-        order_reference: orderReference,
-        description: `Payment for order ${orderId.substring(0, 8)}`,
-      }),
-    });
-
-    if (!previewResponse.ok) {
-      const previewError = await previewResponse.text();
-      console.error('ClickPesa preview error:', previewError);
-      
-      // Update transaction with error
-      await supabase
-        .from('payment_transactions')
-        .update({ status: 'failed', error_message: previewError })
-        .eq('id', transaction.id);
-
-      throw new Error('Payment validation failed. Please check your phone number and try again.');
-    }
-
-    // Step 2: Initiate USSD Push
-    const initiateResponse = await fetch('https://api.clickpesa.com/v1/payments/ussd-push/initiate', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({
-        amount,
-        currency: 'TZS',
-        phone_number: formattedPhone,
-        network: getNetworkCode(paymentMethod),
-        order_reference: orderReference,
-        description: `Payment for order ${orderId.substring(0, 8)}`,
+        reference: orderReference,
+        narration: `Payment for order ${orderId.substring(0, 8)}`,
         callback_url: `${supabaseUrl}/functions/v1/clickpesa-callback`,
       }),
     });
