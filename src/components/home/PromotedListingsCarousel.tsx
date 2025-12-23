@@ -13,6 +13,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import Autoplay from "embla-carousel-autoplay";
 import { Star, ShoppingCart, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
@@ -137,8 +138,15 @@ export const PromotedListingsCarousel = () => {
         <Carousel
           opts={{
             align: "start",
-            loop: products.length > 4,
+            loop: true,
           }}
+          plugins={[
+            Autoplay({
+              delay: 4000,
+              stopOnInteraction: true,
+              stopOnMouseEnter: true,
+            }),
+          ]}
           className="w-full"
         >
           <CarouselContent className="-ml-4">

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Outlet, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, Users, Store, Package, ShoppingCart, 
-  BarChart3, Settings, LogOut, Menu, X, Shield, UserPlus, Flag, DollarSign, CreditCard
+  BarChart3, Settings, LogOut, Menu, X, Shield, UserPlus, Flag, DollarSign, CreditCard, Sparkles
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -65,6 +65,7 @@ const AdminDashboard: React.FC = () => {
     { icon: Flag, label: 'Reports', path: '/admin/reports', badge: pendingReports },
     { icon: DollarSign, label: 'Earnings', path: '/admin/earnings' },
     { icon: CreditCard, label: 'Subscriptions', path: '/admin/subscriptions' },
+    { icon: Sparkles, label: 'Featured', path: '/admin/featured' },
     { icon: BarChart3, label: 'Analytics', path: '/admin/analytics' },
     { icon: UserPlus, label: 'Admin Emails', path: '/admin/emails' },
     { icon: Settings, label: 'Settings', path: '/admin/settings' },
