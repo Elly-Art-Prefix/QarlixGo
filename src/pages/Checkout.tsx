@@ -252,6 +252,17 @@ const Checkout = () => {
         console.error('Order update error:', updateError);
       }
 
+      // Send email notifications to sellers
+      try {
+        await supabase.functions.invoke('notify-seller-order', {
+          body: { orderId: order.id }
+        });
+        console.log('Seller notification emails sent');
+      } catch (notifyError) {
+        console.error('Failed to send seller notifications:', notifyError);
+        // Don't fail the order if notification fails
+      }
+
       // Clear cart and show confirmation
       clearCart();
       setStep('confirmation');
