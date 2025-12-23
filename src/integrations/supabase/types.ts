@@ -238,27 +238,33 @@ export type Database = {
           comment: string | null
           created_at: string
           id: string
+          images: string[] | null
           order_id: string | null
           product_id: string
           rating: number
+          seller_id: string | null
           user_id: string
         }
         Insert: {
           comment?: string | null
           created_at?: string
           id?: string
+          images?: string[] | null
           order_id?: string | null
           product_id: string
           rating: number
+          seller_id?: string | null
           user_id: string
         }
         Update: {
           comment?: string | null
           created_at?: string
           id?: string
+          images?: string[] | null
           order_id?: string | null
           product_id?: string
           rating?: number
+          seller_id?: string | null
           user_id?: string
         }
         Relationships: [
@@ -274,6 +280,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_reviews_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "sellers"
             referencedColumns: ["id"]
           },
         ]

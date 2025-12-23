@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import BuyerChatbot from '@/components/chat/BuyerChatbot';
+import { ProductReviewList } from '@/components/reviews/ProductReviewList';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { useCart } from '@/lib/cart/CartContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -311,9 +312,7 @@ const ProductDetail = () => {
             </div>
           </TabsContent>
           <TabsContent value="reviews" className="mt-6">
-            <p className="text-muted-foreground">
-              {language === 'sw' ? 'Hakuna maoni bado' : 'No reviews yet'}
-            </p>
+            <ProductReviewList productId={product.id} sellerId={product.seller.id} />
           </TabsContent>
         </Tabs>
       </div>
