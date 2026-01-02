@@ -125,7 +125,7 @@ serve(async (req: Request): Promise<Response> => {
               <p>Renew your featured listing to keep your product visible on the homepage.</p>
             </div>
             <div class="footer">
-              <p>This is an automated notification from SokoTZ.</p>
+              <p>This is an automated notification from Cart4Univ.</p>
             </div>
           </div>
         </body>
@@ -140,7 +140,7 @@ serve(async (req: Request): Promise<Response> => {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            from: "SokoTZ <onboarding@resend.dev>",
+            from: "Cart4Univ <onboarding@resend.dev>",
             to: [profile.email],
             subject: `⏰ Your featured listing expires in ${daysRemaining} day${daysRemaining > 1 ? "s" : ""}`,
             html: emailHtml,

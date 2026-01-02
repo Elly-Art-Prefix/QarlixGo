@@ -148,7 +148,7 @@ Deno.serve(async (req) => {
           };
 
           await resend.emails.send({
-            from: 'SokoTZ <noreply@resend.dev>',
+            from: 'Cart4Univ <noreply@resend.dev>',
             to: [summary.email],
             subject: `Commission Invoice for ${monthYear} - ${invoiceNumber}`,
             html: `
@@ -199,7 +199,7 @@ Deno.serve(async (req) => {
                   <p>Please make the payment to our platform account:</p>
                   
                   <div style="background: #f1f5f9; border-radius: 8px; padding: 15px; margin: 15px 0;">
-                    <p style="margin: 5px 0;"><strong>M-Pesa:</strong> 0712 XXX XXX (SokoTZ Platform)</p>
+                    <p style="margin: 5px 0;"><strong>M-Pesa:</strong> 0712 XXX XXX (Cart4Univ Platform)</p>
                     <p style="margin: 5px 0;"><strong>Reference:</strong> ${invoiceNumber}</p>
                   </div>
                   
@@ -207,10 +207,10 @@ Deno.serve(async (req) => {
                     After payment, please upload your payment proof in your seller dashboard.
                   </p>
                   
-                  <p>Thank you for selling with SokoTZ!</p>
+                  <p>Thank you for selling with Cart4Univ!</p>
                   
                   <p style="color: #64748b; font-size: 12px; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
-                    This is an automated email from SokoTZ. Please do not reply directly to this email.
+                    This is an automated email from Cart4Univ. Please do not reply directly to this email.
                   </p>
                 </div>
               </body>
