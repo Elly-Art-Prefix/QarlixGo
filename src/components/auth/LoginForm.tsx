@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { z } from 'zod';
-import { Store, Mail, Lock, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { ShoppingCart, Mail, Lock, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -71,9 +71,9 @@ export const LoginForm: React.FC = () => {
           <div className="flex justify-center mb-8">
             <Link to="/" className="flex items-center gap-2">
               <div className="h-12 w-12 rounded-xl coral-gradient flex items-center justify-center">
-                <Store className="h-7 w-7 text-primary-foreground" />
+                <ShoppingCart className="h-7 w-7 text-primary-foreground" />
               </div>
-              <span className="font-display text-2xl font-bold text-foreground">SokoTZ</span>
+              <span className="font-display text-2xl font-bold text-foreground">Cart4Univ</span>
             </Link>
           </div>
 

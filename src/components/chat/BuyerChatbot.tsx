@@ -228,8 +228,8 @@ const BuyerChatbot = () => {
         id: 'welcome',
         role: 'assistant',
         content: language === 'sw' 
-          ? 'Habari! 👋 Mimi ni SokoTZ AI Assistant. Ninaweza kukusaidia:\n\n🔍 Kutafuta bidhaa (mfano: "nipatie maembe")\n📷 Tafuta kwa picha - pakia picha kupata bidhaa zinazofanana\n🛒 Kuongeza bidhaa kwenye kikapu\n📦 Kufuatilia maagizo yako\n\nUnahitaji msaada gani leo?'
-          : "Hello! 👋 I'm SokoTZ AI Assistant. I can help you:\n\n🔍 Search products (e.g., \"can I get mangoes\")\n📷 Visual search - upload an image to find similar products\n🛒 Add items to your cart\n📦 Track your orders\n\nWhat can I help you with today?",
+          ? 'Habari! 👋 Mimi ni Cart4Univ AI Assistant. Ninaweza kukusaidia:\n\n🔍 Kutafuta bidhaa (mfano: "nipatie vitabu")\n📷 Tafuta kwa picha - pakia picha kupata bidhaa zinazofanana\n🛒 Kuongeza bidhaa kwenye kikapu\n📦 Kufuatilia maagizo yako\n\nUnahitaji msaada gani leo?'
+          : "Hello! 👋 I'm Cart4Univ AI Assistant. I can help you:\n\n🔍 Search products (e.g., \"looking for textbooks\")\n📷 Visual search - upload an image to find similar products\n🛒 Add items to your cart\n📦 Track your orders\n\nWhat can I help you with today?",
         timestamp: new Date(),
       };
       setMessages([welcomeMessage]);
@@ -450,7 +450,7 @@ const BuyerChatbot = () => {
                 <Bot className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-semibold">SokoTZ Assistant</h3>
+                <h3 className="font-semibold">Cart4Univ Assistant</h3>
                 <p className="text-xs opacity-80">
                   {language === 'sw' ? 'Mtandaoni sasa • Tafuta kwa picha' : 'Online • Visual search enabled'}
                 </p>

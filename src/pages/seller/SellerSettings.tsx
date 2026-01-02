@@ -333,7 +333,7 @@ const SellerSettings = () => {
                 <Label>{language === 'sw' ? 'URL ya Duka' : 'Store URL'}</Label>
                 <div className="flex items-center gap-2 px-3 py-2 bg-muted rounded-md">
                   <Globe className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-sm text-muted-foreground">sokotz.com/store/</span>
+                  <span className="text-sm text-muted-foreground">cart4univ.com/store/</span>
                   <span className="text-sm font-medium text-primary">{seller.store_slug}</span>
                 </div>
               </div>

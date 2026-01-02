@@ -201,8 +201,8 @@ serve(async (req: Request): Promise<Response> => {
                 </div>
 
                 <div class="footer">
-                  <p>This is an automated notification from SokoTZ.</p>
-                  <p>© ${new Date().getFullYear()} SokoTZ Marketplace</p>
+                  <p>This is an automated notification from Cart4Univ.</p>
+                  <p>© ${new Date().getFullYear()} Cart4Univ Marketplace</p>
                 </div>
               </div>
             </div>
@@ -218,7 +218,7 @@ serve(async (req: Request): Promise<Response> => {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            from: "SokoTZ <onboarding@resend.dev>",
+            from: "Cart4Univ <onboarding@resend.dev>",
             to: [profile.email],
             subject: `🎉 New Order #${order.order_number} - ${items.length} item(s)`,
             html: emailHtml,

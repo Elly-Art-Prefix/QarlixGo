@@ -40,8 +40,8 @@ const SellerChatbot = ({ sellerId }: SellerChatbotProps) => {
         id: 'welcome',
         role: 'assistant',
         content: language === 'sw' 
-          ? '👋 Habari! Mimi ni SokoTZ Seller AI. Ninaweza kukusaidia:\n\n• 📝 Kutengeneza maelezo ya bidhaa\n• 💰 Kupendekeza bei bora\n• 📊 Kuchunguza mauzo yako\n• 📦 Kusimamia hifadhi\n• 🎯 Kupendekeza mbinu za masoko\n\nNiambie, unahitaji msaada gani?'
-          : "👋 Hello! I'm SokoTZ Seller AI. I can help you:\n\n• 📝 Generate product descriptions\n• 💰 Suggest optimal pricing\n• 📊 Analyze your sales data\n• 📦 Manage inventory alerts\n• 🎯 Marketing recommendations\n\nWhat can I help you with?",
+          ? '👋 Habari! Mimi ni Cart4Univ Seller AI. Ninaweza kukusaidia:\n\n• 📝 Kutengeneza maelezo ya bidhaa\n• 💰 Kupendekeza bei bora\n• 📊 Kuchunguza mauzo yako\n• 📦 Kusimamia hifadhi\n• 🎯 Kupendekeza mbinu za masoko\n\nNiambie, unahitaji msaada gani?'
+          : "👋 Hello! I'm Cart4Univ Seller AI. I can help you:\n\n• 📝 Generate product descriptions\n• 💰 Suggest optimal pricing\n• 📊 Analyze your sales data\n• 📦 Manage inventory alerts\n• 🎯 Marketing recommendations\n\nWhat can I help you with?",
         timestamp: new Date(),
       };
       setMessages([welcomeMessage]);

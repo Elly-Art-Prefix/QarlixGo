@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Store, Facebook, Twitter, Instagram, Linkedin } from "lucide-react";
+import { ShoppingCart, Facebook, Twitter, Instagram, Linkedin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -42,10 +42,10 @@ export const Footer = () => {
           <div className="col-span-2 md:col-span-4 lg:col-span-1">
             <Link to="/" className="flex items-center gap-2 mb-4">
               <div className="h-10 w-10 rounded-xl coral-gradient flex items-center justify-center">
-                <Store className="h-6 w-6 text-primary-foreground" />
+                <ShoppingCart className="h-6 w-6 text-primary-foreground" />
               </div>
               <span className="font-display text-xl font-semibold text-primary-foreground">
-                SokoTZ
+                Cart4Univ
               </span>
             </Link>
             <p className="text-primary-foreground/60 text-sm mb-4">
@@ -106,7 +106,7 @@ export const Footer = () => {
       <div className="border-t border-primary-foreground/10">
         <div className="container mx-auto px-4 py-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-primary-foreground/50">
-            <p>© 2025 SokoTZ. All Rights Reserved | <a href="https://apx-tech.com" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">APX-Tech Links</a></p>
+            <p>© 2025 Cart4Univ. All Rights Reserved | <a href="https://apx-tech.com" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">APX-Tech Links</a></p>
             <div className="flex gap-6">
               <Link to="/privacy" className="hover:text-primary-foreground transition-colors">{t.footer.privacy}</Link>
               <Link to="/terms" className="hover:text-primary-foreground transition-colors">{t.footer.terms}</Link>
