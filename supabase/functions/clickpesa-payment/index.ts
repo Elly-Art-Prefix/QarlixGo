@@ -20,13 +20,23 @@ interface ClickPesaTokenResponse {
 }
 
 interface ClickPesaPaymentResponse {
-  success: boolean;
-  message: string;
-  data?: {
-    order_reference: string;
-    transaction_reference?: string;
-    status: string;
-  };
+  id: string;
+  status: string;
+  channel: string;
+  orderReference: string;
+  collectedAmount: string;
+  collectedCurrency: string;
+  createdAt: string;
+  clientId: string;
+}
+
+// Generate checksum for ClickPesa API
+async function generateChecksum(data: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const dataBuffer = encoder.encode(data);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', dataBuffer);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
 // Get ClickPesa auth token using headers (per official docs)
@@ -191,29 +201,31 @@ Deno.serve(async (req) => {
     const accessToken = await getClickPesaToken();
     console.log('ClickPesa authentication successful');
 
-    // Initiate USSD Push payment via ClickPesa v2 API
-    const initiateResponse = await fetch('https://api.clickpesa.com/v2/payment-gateway/ussd-push', {
+    // Generate checksum for the request
+    const checksumData = `${Math.round(amount)}TZS${orderReference}${formattedPhone}`;
+    const checksum = await generateChecksum(checksumData);
+
+    // Initiate USSD Push payment via ClickPesa API (official endpoint)
+    const initiateResponse = await fetch('https://api.clickpesa.com/third-parties/payments/initiate-ussd-push-request', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${accessToken}`,
+        'Authorization': accessToken, // Token already includes "Bearer" prefix
       },
       body: JSON.stringify({
-        amount: Math.round(amount),
+        amount: String(Math.round(amount)),
         currency: 'TZS',
-        msisdn: formattedPhone,
-        network: getNetworkCode(paymentMethod),
-        reference: orderReference,
-        narration: `Payment for order ${orderId.substring(0, 8)}`,
-        callback_url: `${supabaseUrl}/functions/v1/clickpesa-callback`,
+        orderReference: orderReference,
+        phoneNumber: formattedPhone,
+        checksum: checksum,
       }),
     });
 
     const initiateData: ClickPesaPaymentResponse = await initiateResponse.json();
     console.log('ClickPesa initiate response:', JSON.stringify(initiateData));
 
-    if (!initiateResponse.ok || !initiateData.success) {
-      const errorMsg = initiateData.message || 'Payment initiation failed';
+    if (!initiateResponse.ok || initiateData.status === 'FAILED') {
+      const errorMsg = 'Payment initiation failed';
       
       await supabase
         .from('payment_transactions')
@@ -227,7 +239,7 @@ Deno.serve(async (req) => {
     await supabase
       .from('payment_transactions')
       .update({ 
-        clickpesa_reference: initiateData.data?.transaction_reference,
+        clickpesa_reference: initiateData.id,
         status: 'processing'
       })
       .eq('id', transaction.id);
@@ -249,7 +261,8 @@ Deno.serve(async (req) => {
         message: 'Payment request sent. Please check your phone and enter your PIN to complete the payment.',
         transactionId: transaction.id,
         orderReference,
-        clickpesaReference: initiateData.data?.transaction_reference
+        clickpesaReference: initiateData.id,
+        status: initiateData.status
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
