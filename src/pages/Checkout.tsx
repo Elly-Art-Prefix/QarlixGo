@@ -50,13 +50,15 @@ const Checkout = () => {
   const { user } = useAuth();
   
   const [loading, setLoading] = useState(false);
-  const [step, setStep] = useState<'shipping' | 'payment' | 'confirmation'>('shipping');
+  const [step, setStep] = useState<'shipping' | 'payment' | 'confirmation' | 'processing'>('shipping');
   const [paymentMethod, setPaymentMethod] = useState<'clickpesa' | 'direct' | 'whatsapp' | 'bank' | 'pickup' | 'cod'>('clickpesa');
   const [clickpesaLoading, setClickpesaLoading] = useState(false);
   const [clickpesaPhone, setClickpesaPhone] = useState('');
+  const [selectedMobileNetwork, setSelectedMobileNetwork] = useState<'mpesa' | 'tigopesa' | 'airtel' | 'halopesa'>('mpesa');
   const [paymentPhone, setPaymentPhone] = useState('');
   const [orderId, setOrderId] = useState<string | null>(null);
   const [orderNumber, setOrderNumber] = useState<string>('');
+  const [ussdSent, setUssdSent] = useState(false);
   
   // Store seller info for confirmation page
   interface SellerPaymentInfo {
@@ -150,6 +152,61 @@ const Checkout = () => {
     setStep('payment');
   };
 
+  // Initiate ClickPesa USSD Push payment
+  const initiateClickPesaPayment = async (createdOrderId: string, amount: number) => {
+    const phoneToUse = clickpesaPhone || shippingAddress.phone;
+    
+    if (!phoneToUse) {
+      toast.error(language === 'sw' ? 'Tafadhali weka namba ya simu' : 'Please enter phone number');
+      return false;
+    }
+
+    setClickpesaLoading(true);
+    
+    try {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('full_name, email')
+        .eq('id', user!.id)
+        .single();
+
+      const { data, error } = await supabase.functions.invoke('clickpesa-payment', {
+        body: {
+          orderId: createdOrderId,
+          amount: amount,
+          phoneNumber: phoneToUse,
+          paymentMethod: selectedMobileNetwork,
+          customerName: profile?.full_name || shippingAddress.fullName,
+          customerEmail: profile?.email || shippingAddress.email
+        }
+      });
+
+      if (error) throw error;
+
+      if (data.success) {
+        setUssdSent(true);
+        toast.success(
+          language === 'sw' 
+            ? '✅ Ombi la malipo limetumwa! Angalia simu yako na weka PIN.' 
+            : '✅ Payment request sent! Check your phone and enter PIN.'
+        );
+        return true;
+      } else {
+        throw new Error(data.error || 'Payment initiation failed');
+      }
+    } catch (error) {
+      console.error('ClickPesa error:', error);
+      toast.error(
+        language === 'sw' 
+          ? 'Imeshindwa kutuma ombi la malipo. Jaribu tena.' 
+          : 'Failed to send payment request. Please try again.'
+      );
+      return false;
+    } finally {
+      setClickpesaLoading(false);
+    }
+  };
+
   const handlePaymentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -157,6 +214,15 @@ const Checkout = () => {
       toast.error(language === 'sw' ? 'Tafadhali ingia kwanza' : 'Please log in first');
       navigate('/auth/login');
       return;
+    }
+
+    // Validate phone for clickpesa
+    if (paymentMethod === 'clickpesa') {
+      const phoneToUse = clickpesaPhone || shippingAddress.phone;
+      if (!phoneToUse) {
+        toast.error(language === 'sw' ? 'Tafadhali weka namba ya simu' : 'Please enter phone number');
+        return;
+      }
     }
 
     setLoading(true);
@@ -177,7 +243,7 @@ const Checkout = () => {
           total: grandTotal,
           status: 'pending',
           payment_status: 'pending',
-          payment_method: paymentMethod,
+          payment_method: paymentMethod === 'clickpesa' ? selectedMobileNetwork : paymentMethod,
           shipping_address: {
             fullName: shippingAddress.fullName,
             phone: shippingAddress.phone,
@@ -241,35 +307,54 @@ const Checkout = () => {
         }
       }
 
-      // Update order status based on payment method
-      const { error: updateError } = await supabase
-        .from('orders')
-        .update({
-          status: 'confirmed',
-          payment_status: paymentMethod === 'cod' ? 'pending_cod' : 'pending_direct'
-        })
-        .eq('id', order.id);
+      // If ClickPesa, initiate USSD push payment
+      if (paymentMethod === 'clickpesa') {
+        setStep('processing');
+        const paymentInitiated = await initiateClickPesaPayment(order.id, grandTotal);
+        
+        if (paymentInitiated) {
+          // Send email notifications to sellers
+          try {
+            await supabase.functions.invoke('notify-seller-order', {
+              body: { orderId: order.id }
+            });
+          } catch (notifyError) {
+            console.error('Failed to send seller notifications:', notifyError);
+          }
+          
+          clearCart();
+          // Stay on processing page - user needs to complete USSD
+        } else {
+          // Payment initiation failed, go back to payment step
+          setStep('payment');
+        }
+      } else {
+        // For other payment methods, update order status and show confirmation
+        const { error: updateError } = await supabase
+          .from('orders')
+          .update({
+            status: 'confirmed',
+            payment_status: paymentMethod === 'cod' ? 'pending_cod' : 'pending_direct'
+          })
+          .eq('id', order.id);
 
-      if (updateError) {
-        console.error('Order update error:', updateError);
+        if (updateError) {
+          console.error('Order update error:', updateError);
+        }
+
+        // Send email notifications to sellers
+        try {
+          await supabase.functions.invoke('notify-seller-order', {
+            body: { orderId: order.id }
+          });
+        } catch (notifyError) {
+          console.error('Failed to send seller notifications:', notifyError);
+        }
+
+        clearCart();
+        setStep('confirmation');
+        toast.success(language === 'sw' ? 'Agizo limewekwa!' : 'Order placed successfully!');
       }
-
-      // Send email notifications to sellers
-      try {
-        await supabase.functions.invoke('notify-seller-order', {
-          body: { orderId: order.id }
-        });
-        console.log('Seller notification emails sent');
-      } catch (notifyError) {
-        console.error('Failed to send seller notifications:', notifyError);
-        // Don't fail the order if notification fails
-      }
-
-      // Clear cart and show confirmation
-      clearCart();
-      setStep('confirmation');
-
-      toast.success(language === 'sw' ? 'Agizo limewekwa!' : 'Order placed successfully!');
 
     } catch (error) {
       console.error('Checkout error:', error);
@@ -278,6 +363,101 @@ const Checkout = () => {
       setLoading(false);
     }
   };
+
+  // Processing USSD Payment Step
+  if (step === 'processing') {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar />
+        <main className="container mx-auto px-4 py-8 md:py-16">
+          <Card className="max-w-lg mx-auto p-6 md:p-8">
+            <div className="text-center mb-8">
+              <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center animate-pulse">
+                <Smartphone className="w-10 h-10 text-white" />
+              </div>
+              <h1 className="text-2xl font-display font-bold mb-2">
+                {language === 'sw' ? 'Angalia Simu Yako!' : 'Check Your Phone!'}
+              </h1>
+              <p className="text-muted-foreground mb-4">
+                {language === 'sw' 
+                  ? 'Ombi la malipo limetumwa kwenye simu yako' 
+                  : 'Payment request sent to your phone'}
+              </p>
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-muted rounded-full text-sm">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                {language === 'sw' ? 'Inasubiri...' : 'Waiting for confirmation...'}
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <div className="bg-primary/10 border border-primary/30 rounded-lg p-4">
+                <h3 className="font-medium text-primary mb-2">
+                  {language === 'sw' ? 'Jinsi ya kukamilisha:' : 'How to complete:'}
+                </h3>
+                <ol className="text-sm text-muted-foreground space-y-2">
+                  <li className="flex items-start gap-2">
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center">1</span>
+                    {language === 'sw' ? 'Angalia ujumbe wa USSD kwenye simu yako' : 'Check the USSD prompt on your phone'}
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center">2</span>
+                    {language === 'sw' ? 'Weka PIN yako ya Mobile Money' : 'Enter your Mobile Money PIN'}
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center">3</span>
+                    {language === 'sw' ? 'Thibitisha malipo' : 'Confirm the payment'}
+                  </li>
+                </ol>
+              </div>
+
+              <div className="flex items-center justify-between p-4 bg-muted rounded-lg">
+                <div>
+                  <p className="text-sm text-muted-foreground">{language === 'sw' ? 'Kiasi' : 'Amount'}</p>
+                  <p className="text-xl font-bold text-primary">{formatPrice(grandTotal)}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-sm text-muted-foreground">{language === 'sw' ? 'Agizo' : 'Order'}</p>
+                  <p className="font-mono text-sm">{orderNumber}</p>
+                </div>
+              </div>
+
+              <div className="pt-4 flex flex-col gap-3">
+                <Button 
+                  onClick={() => setStep('confirmation')} 
+                  className="w-full"
+                >
+                  <Check className="w-4 h-4 mr-2" />
+                  {language === 'sw' ? 'Nimekamilisha Malipo' : 'I have completed payment'}
+                </Button>
+                <Button 
+                  variant="outline" 
+                  onClick={() => {
+                    if (orderId) {
+                      initiateClickPesaPayment(orderId, grandTotal);
+                    }
+                  }}
+                  disabled={clickpesaLoading}
+                >
+                  {clickpesaLoading ? (
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  ) : (
+                    <Smartphone className="w-4 h-4 mr-2" />
+                  )}
+                  {language === 'sw' ? 'Tuma Ombi Tena' : 'Resend Request'}
+                </Button>
+                <p className="text-xs text-center text-muted-foreground">
+                  {language === 'sw' 
+                    ? 'Ukishakamilisha malipo, bofya kitufe cha juu' 
+                    : 'Once you complete payment, click the button above'}
+                </p>
+              </div>
+            </div>
+          </Card>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   if (step === 'confirmation') {
     return (
@@ -742,24 +922,33 @@ const Checkout = () => {
                       
                       {paymentMethod === 'clickpesa' && (
                         <div className="mt-4 pl-7 space-y-3">
-                          <div className="grid grid-cols-4 gap-2">
-                            {['mpesa', 'tigopesa', 'airtel', 'halopesa'].map(method => (
+                          <Label className="text-sm font-medium">
+                            {language === 'sw' ? 'Chagua Mtandao' : 'Select Network'}
+                          </Label>
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            {[
+                              { id: 'mpesa', label: 'M-Pesa', color: 'bg-green-600' },
+                              { id: 'tigopesa', label: 'Tigo-Pesa', color: 'bg-blue-600' },
+                              { id: 'airtel', label: 'Airtel', color: 'bg-red-600' },
+                              { id: 'halopesa', label: 'Halopesa', color: 'bg-orange-600' }
+                            ].map(network => (
                               <button
-                                key={method}
+                                key={network.id}
                                 type="button"
-                                onClick={() => setClickpesaPhone(prev => prev)}
-                                className="p-2 text-xs font-medium border rounded-lg hover:bg-muted/50 transition-colors"
+                                onClick={() => setSelectedMobileNetwork(network.id as any)}
+                                className={`p-3 text-sm font-medium border-2 rounded-lg transition-all ${
+                                  selectedMobileNetwork === network.id 
+                                    ? `border-primary ${network.color} text-white` 
+                                    : 'border-border hover:border-primary/50 bg-background'
+                                }`}
                               >
-                                {method === 'mpesa' && 'M-Pesa'}
-                                {method === 'tigopesa' && 'Tigo-Pesa'}
-                                {method === 'airtel' && 'Airtel'}
-                                {method === 'halopesa' && 'Halopesa'}
+                                {network.label}
                               </button>
                             ))}
                           </div>
                           <div className="space-y-2">
                             <Label htmlFor="clickpesaPhone" className="text-sm">
-                              {language === 'sw' ? 'Namba ya Simu' : 'Phone Number'}
+                              {language === 'sw' ? 'Namba ya Simu' : 'Phone Number'} *
                             </Label>
                             <Input
                               id="clickpesaPhone"
@@ -767,11 +956,13 @@ const Checkout = () => {
                               placeholder="0712 345 678"
                               value={clickpesaPhone || shippingAddress.phone}
                               onChange={(e) => setClickpesaPhone(e.target.value)}
+                              className="font-mono"
                             />
-                            <p className="text-xs text-muted-foreground">
+                            <p className="text-xs text-muted-foreground flex items-center gap-1">
+                              <Smartphone className="w-3 h-3" />
                               {language === 'sw' 
-                                ? 'Utapokea ombi la kuthibitisha malipo kwenye simu yako' 
-                                : 'You will receive a payment prompt on your phone'}
+                                ? 'Utapokea ombi la USSD kwenye simu yako. Weka PIN kukamilisha.' 
+                                : 'You will receive a USSD prompt on your phone. Enter PIN to complete.'}
                             </p>
                           </div>
                         </div>
