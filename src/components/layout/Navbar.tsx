@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, ShoppingCart, User, Menu, X, Store, Heart, LogOut, Sun, Moon, Briefcase, Shield } from "lucide-react";
+import { Search, ShoppingCart, User, Menu, X, Store, Heart, LogOut, Sun, Moon, Briefcase, Shield, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -200,6 +200,12 @@ export const Navbar = () => {
                         {getDashboardLabel()}
                       </Link>
                     </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link to="/messages" className="cursor-pointer">
+                        <MessageCircle className="h-4 w-4 mr-2" />
+                        {language === 'sw' ? 'Ujumbe' : 'Messages'}
+                      </Link>
+                    </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-destructive">
                       <LogOut className="h-4 w-4 mr-2" />
@@ -267,6 +273,12 @@ export const Navbar = () => {
                     <Link to={getDashboardLink()}>
                       {(() => { const Icon = getDashboardIcon(); return <Icon className="h-4 w-4 mr-2" />; })()}
                       {getDashboardLabel()}
+                    </Link>
+                  </Button>
+                  <Button variant="ghost" className="justify-start" asChild>
+                    <Link to="/messages">
+                      <MessageCircle className="h-4 w-4 mr-2" />
+                      {language === 'sw' ? 'Ujumbe' : 'Messages'}
                     </Link>
                   </Button>
                   <Button variant="ghost" className="justify-start text-destructive" onClick={handleSignOut}>

@@ -8,6 +8,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import BuyerChatbot from '@/components/chat/BuyerChatbot';
 import { ProductReviewList } from '@/components/reviews/ProductReviewList';
+import { ContactSellerButton } from '@/components/messaging/ContactSellerButton';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { useCart } from '@/lib/cart/CartContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -271,6 +272,15 @@ const ProductDetail = () => {
                 <Heart className="h-5 w-5" />
               </Button>
             </div>
+
+            {/* Contact Seller Button */}
+            <ContactSellerButton
+              sellerId={product.seller.id}
+              productId={product.id}
+              sellerName={product.seller.store_name}
+              variant="outline"
+              className="w-full"
+            />
 
             {/* Trust Badges */}
             <div className="grid grid-cols-3 gap-4 pt-4 border-t border-border">

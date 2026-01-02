@@ -29,6 +29,7 @@ import SellerFeaturedListings from "./pages/seller/SellerFeaturedListings";
 import SellerStore from "./pages/SellerStore";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
+import Messages from "./pages/Messages";
 import NotFound from "./pages/NotFound";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminOverview from "./pages/admin/AdminOverview";
@@ -69,6 +70,7 @@ const App = () => (
                   <Route path="/sellers" element={<Sellers />} />
                   <Route path="/cart" element={<Cart />} />
                   <Route path="/checkout" element={<Checkout />} />
+                  <Route path="/messages" element={<Messages />} />
                   <Route path="/dashboard" element={<BuyerDashboard />} />
                   <Route path="/order/:orderId" element={<OrderTracking />} />
                   <Route path="/track-order" element={<OrderTracking />} />
