@@ -5,13 +5,16 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+// ClickPesa callback payload structure (based on their API)
 interface ClickPesaCallback {
-  order_reference: string;
-  transaction_reference: string;
-  status: 'SUCCESS' | 'FAILED' | 'PENDING';
-  message?: string;
-  amount?: number;
-  phone_number?: string;
+  id: string;
+  status: 'SUCCESSFUL' | 'FAILED' | 'PENDING' | 'PROCESSING';
+  channel: string;
+  orderReference: string;
+  collectedAmount: string;
+  collectedCurrency: string;
+  createdAt: string;
+  clientId: string;
 }
 
 Deno.serve(async (req) => {
@@ -28,9 +31,10 @@ Deno.serve(async (req) => {
     const callback: ClickPesaCallback = await req.json();
     console.log('ClickPesa callback received:', JSON.stringify(callback));
 
-    const { order_reference, transaction_reference, status, message } = callback;
+    const { orderReference, id: transactionId, status, collectedAmount } = callback;
+    console.log(`Processing callback - orderRef: ${orderReference}, status: ${status}`);
 
-    if (!order_reference) {
+    if (!orderReference) {
       throw new Error('Missing order reference');
     }
 
@@ -38,24 +42,24 @@ Deno.serve(async (req) => {
     const { data: transaction, error: txError } = await supabase
       .from('payment_transactions')
       .select('*, orders(*)')
-      .eq('clickpesa_order_reference', order_reference)
+      .eq('clickpesa_order_reference', orderReference)
       .single();
 
     if (txError || !transaction) {
-      console.error('Transaction not found for reference:', order_reference);
+      console.error('Transaction not found for reference:', orderReference);
       throw new Error('Transaction not found');
     }
 
     const orderId = transaction.order_id;
-    const isSuccess = status === 'SUCCESS';
+    const isSuccess = status === 'SUCCESSFUL';
 
     // Update transaction status
     await supabase
       .from('payment_transactions')
       .update({
-        clickpesa_reference: transaction_reference,
+        clickpesa_reference: transactionId,
         status: isSuccess ? 'completed' : 'failed',
-        error_message: !isSuccess ? message : null,
+        error_message: !isSuccess ? `Payment ${status}` : null,
         updated_at: new Date().toISOString()
       })
       .eq('id', transaction.id);
@@ -139,7 +143,7 @@ Deno.serve(async (req) => {
       }
 
     } else if (!isSuccess) {
-      console.log(`Payment failed for order ${orderId}: ${message}`);
+      console.log(`Payment failed for order ${orderId}: ${status}`);
 
       await supabase
         .from('orders')
