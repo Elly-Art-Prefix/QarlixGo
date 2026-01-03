@@ -177,23 +177,28 @@ const Checkout = () => {
           phoneNumber: phoneToUse,
           paymentMethod: selectedMobileNetwork,
           customerName: profile?.full_name || shippingAddress.fullName,
-          customerEmail: profile?.email || shippingAddress.email
-        }
+          customerEmail: profile?.email || shippingAddress.email,
+        },
       });
 
-      if (error) throw error;
+      if (error) {
+        // Supabase may not always expose the response body for non-2xx; keep a clean fallback message.
+        const msg = error instanceof Error ? error.message : 'Failed to send payment request';
+        throw new Error(msg);
+      }
 
-      if (data.success) {
+      if (data?.success) {
         setUssdSent(true);
         toast.success(
-          language === 'sw' 
-            ? '✅ Ombi la malipo limetumwa! Angalia simu yako na weka PIN.' 
+          language === 'sw'
+            ? '✅ Ombi la malipo limetumwa! Angalia simu yako na weka PIN.'
             : '✅ Payment request sent! Check your phone and enter PIN.'
         );
         return true;
-      } else {
-        throw new Error(data.error || 'Payment initiation failed');
       }
+
+      // When the backend returns { success:false, error:"..." } we surface that exact message.
+      throw new Error((data && 'error' in data ? (data as any).error : null) || 'Payment initiation failed');
     } catch (error) {
       console.error('ClickPesa error:', error);
 

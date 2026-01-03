@@ -117,21 +117,23 @@ Deno.serve(async (req) => {
     // Verify user authentication
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) {
+      // Return 200 so the web client can always read the JSON error body via supabase.functions.invoke
       return new Response(
         JSON.stringify({ success: false, error: 'Unauthorized' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
     const supabaseUser = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, {
-      global: { headers: { Authorization: authHeader } }
+      global: { headers: { Authorization: authHeader } },
     });
 
     const { data: { user }, error: userError } = await supabaseUser.auth.getUser();
     if (userError || !user) {
+      // Return 200 so the web client can always read the JSON error body via supabase.functions.invoke
       return new Response(
         JSON.stringify({ success: false, error: 'Unauthorized' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -158,9 +160,10 @@ Deno.serve(async (req) => {
     }
 
     if (order.buyer_id !== user.id) {
+      // Return 200 so the web client can always read the JSON error body via supabase.functions.invoke
       return new Response(
         JSON.stringify({ success: false, error: 'Unauthorized: You cannot pay for this order' }),
-        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -289,9 +292,12 @@ Deno.serve(async (req) => {
   } catch (error) {
     console.error('Payment error:', error);
     const errorMessage = error instanceof Error ? error.message : 'Payment processing failed';
+
+    // Return 200 so the web client can always read the JSON body via supabase.functions.invoke,
+    // while still indicating failure in the payload.
     return new Response(
       JSON.stringify({ success: false, error: errorMessage }),
-      { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
 });
