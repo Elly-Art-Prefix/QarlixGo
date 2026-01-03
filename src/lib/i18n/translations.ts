@@ -15,25 +15,26 @@ export const translations = {
     },
     // Hero
     hero: {
-      badge: "The University Marketplace",
-      title: "Buy & Sell Everything on",
-      titleHighlight: "Campus",
-      subtitle: "Connect with students and vendors across universities. From textbooks to electronics, fashion to food - find everything you need in one place.",
-      shopNow: "Shop Now",
+      badge: "Voice-First AI Marketplace",
+      title: "Buy & Sell with",
+      titleHighlight: "Your Voice",
+      subtitle: "The intelligent network that delivers. Connect with vendors from streets to campuses using just your voice. Fast, easy, smart.",
+      shopNow: "Start Shopping",
       becomeSeller: "Become a Vendor",
       activeSellers: "Active Vendors",
       products: "Products",
-      happyCustomers: "Happy Students",
+      happyCustomers: "Happy Customers",
+      voiceFeature: "Speak to shop - Alph4 AI understands you",
     },
     // Categories
     categories: {
       title: "Shop by Category",
-      subtitle: "Explore products from students and vendors across campus",
+      subtitle: "Explore products from street vendors to campus stores",
       viewAll: "View All",
       freshProduce: "Food & Snacks",
       electronics: "Electronics",
       fashion: "Fashion",
-      homeGarden: "Dorm Essentials",
+      homeGarden: "Home Essentials",
       healthBeauty: "Health & Beauty",
       automotive: "Books & Stationery",
     },
@@ -50,7 +51,7 @@ export const translations = {
     // Seller Spotlight
     sellers: {
       title: "Top Vendors",
-      subtitle: "Meet our verified and trusted campus vendors",
+      subtitle: "Meet our verified and trusted vendors from streets to campuses",
       viewAll: "View All Vendors",
       visitStore: "Visit Store",
       products: "products",
@@ -59,17 +60,17 @@ export const translations = {
     },
     // Stats
     stats: {
-      title: "Trusted by Students",
-      subtitle: "Join the fastest growing university marketplace community",
+      title: "Trusted Network",
+      subtitle: "Join the fastest growing voice-first marketplace community",
       sellers: "Verified Vendors",
       products: "Products Listed",
-      customers: "Happy Students",
+      customers: "Happy Customers",
       transactions: "Successful Transactions",
     },
     // CTA
     cta: {
       title: "Ready to Start Selling?",
-      subtitle: "Join thousands of successful vendors on the university marketplace. Easy setup, powerful tools, and access to students across campus.",
+      subtitle: "Join thousands of successful vendors on MpalataGo. Easy setup, powerful AI tools, and access to customers everywhere.",
       startSelling: "Start Selling Today",
       learnMore: "Learn More",
       features: {
@@ -80,7 +81,7 @@ export const translations = {
     },
     // Footer
     footer: {
-      description: "The university marketplace connecting students with trusted vendors and fellow students.",
+      description: "The intelligent voice network that delivers. Connecting vendors from streets to campuses.",
       marketplace: "Marketplace",
       browseProducts: "Browse Products",
       categories: "Categories",
@@ -100,7 +101,7 @@ export const translations = {
       returns: "Returns & Refunds",
       buyerProtection: "Buyer Protection",
       newsletter: "Stay Updated",
-      newsletterDesc: "Get the latest deals and campus marketplace updates.",
+      newsletterDesc: "Get the latest deals and marketplace updates.",
       emailPlaceholder: "Enter your email",
       subscribe: "Subscribe",
       copyright: "All rights reserved.",
@@ -132,25 +133,26 @@ export const translations = {
     },
     // Hero
     hero: {
-      badge: "Soko la Chuo Kikuu",
-      title: "Nunua na Uza Kila Kitu",
-      titleHighlight: "Chuoni",
-      subtitle: "Ungana na wanafunzi na wauzaji katika vyuo vikuu. Kutoka vitabu hadi vifaa vya kielektroniki, mitindo hadi chakula - pata kila unachohitaji mahali pamoja.",
-      shopNow: "Nunua Sasa",
+      badge: "Soko la Kwanza la Sauti",
+      title: "Nunua na Uza kwa",
+      titleHighlight: "Sauti Yako",
+      subtitle: "Mtandao wenye akili unaokufika. Ungana na wauzaji kutoka mitaani hadi chuoni kwa kutumia sauti tu. Haraka, rahisi, smart.",
+      shopNow: "Anza Kununua",
       becomeSeller: "Kuwa Muuzaji",
       activeSellers: "Wauzaji Hai",
       products: "Bidhaa",
-      happyCustomers: "Wanafunzi Wenye Furaha",
+      happyCustomers: "Wateja Wenye Furaha",
+      voiceFeature: "Ongea tu - Alph4 AI anakuelewa",
     },
     // Categories
     categories: {
       title: "Nunua kwa Makundi",
-      subtitle: "Chunguza bidhaa kutoka kwa wanafunzi na wauzaji kote chuoni",
+      subtitle: "Chunguza bidhaa kutoka kwa wauzaji wa mitaani hadi maduka ya chuoni",
       viewAll: "Ona Zote",
       freshProduce: "Chakula & Vitafunio",
       electronics: "Vifaa vya Kielektroniki",
       fashion: "Mitindo",
-      homeGarden: "Vifaa vya Hosteli",
+      homeGarden: "Vifaa vya Nyumbani",
       healthBeauty: "Afya na Urembo",
       automotive: "Vitabu na Stesheni",
     },
@@ -167,7 +169,7 @@ export const translations = {
     // Seller Spotlight
     sellers: {
       title: "Wauzaji Bora",
-      subtitle: "Kutana na wauzaji wetu wa chuoni waliothibitishwa na kuaminiwa",
+      subtitle: "Kutana na wauzaji wetu waliothibitishwa na kuaminiwa kutoka mitaani hadi chuoni",
       viewAll: "Ona Wauzaji Wote",
       visitStore: "Tembelea Duka",
       products: "bidhaa",
@@ -176,17 +178,17 @@ export const translations = {
     },
     // Stats
     stats: {
-      title: "Wanaotuamini Wanafunzi",
-      subtitle: "Jiunge na jumuiya ya soko la chuo kikuu inayokua kwa kasi",
+      title: "Mtandao Unaoaminiwa",
+      subtitle: "Jiunge na jumuiya ya soko la sauti inayokua kwa kasi",
       sellers: "Wauzaji Waliothibitishwa",
       products: "Bidhaa Zilizoorodheshwa",
-      customers: "Wanafunzi Wenye Furaha",
+      customers: "Wateja Wenye Furaha",
       transactions: "Miamala Iliyofanikiwa",
     },
     // CTA
     cta: {
       title: "Uko Tayari Kuanza Kuuza?",
-      subtitle: "Jiunge na maelfu ya wauzaji waliofanikiwa kwenye soko la chuo kikuu. Usanidi rahisi, zana zenye nguvu, na ufikiaji wa wanafunzi kote chuoni.",
+      subtitle: "Jiunge na maelfu ya wauzaji waliofanikiwa kwenye MpalataGo. Usanidi rahisi, zana za AI zenye nguvu, na ufikiaji wa wateja kote.",
       startSelling: "Anza Kuuza Leo",
       learnMore: "Jifunze Zaidi",
       features: {
@@ -197,7 +199,7 @@ export const translations = {
     },
     // Footer
     footer: {
-      description: "Soko la chuo kikuu linaloungianisha wanafunzi na wauzaji wanaoaminiwa.",
+      description: "Mtandao wenye akili unaokufika. Kuunganisha wauzaji kutoka mitaani hadi chuoni.",
       marketplace: "Soko",
       browseProducts: "Vinjari Bidhaa",
       categories: "Makundi",
@@ -217,7 +219,7 @@ export const translations = {
       returns: "Urudishaji & Malipo",
       buyerProtection: "Ulinzi wa Mnunuzi",
       newsletter: "Endelea Kupata Habari",
-      newsletterDesc: "Pata ofa za hivi karibuni na habari za soko la chuo.",
+      newsletterDesc: "Pata ofa za hivi karibuni na habari za soko.",
       emailPlaceholder: "Weka barua pepe yako",
       subscribe: "Jisajili",
       copyright: "Haki zote zimehifadhiwa.",

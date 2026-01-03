@@ -1,4 +1,4 @@
-import { ArrowRight, Rocket, TrendingUp, Shield, Bot } from "lucide-react";
+import { ArrowRight, Rocket, TrendingUp, Shield, Bot, Mic, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -33,11 +33,21 @@ export const CTASection = () => {
           <div className="absolute bottom-10 left-10 w-48 h-48 bg-marketplace-teal/20 rounded-full blur-3xl" />
 
           <div className="relative max-w-3xl mx-auto text-center">
-            {/* Alph4 Branding */}
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 mb-6">
+            {/* MpalataGo Brand Badge */}
+            <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 mb-4">
+              <div className="w-6 h-6 rounded-md bg-gradient-to-br from-primary to-marketplace-teal flex items-center justify-center">
+                <span className="font-mono font-bold text-xs text-white">M</span>
+              </div>
+              <span className="text-sm font-semibold text-white">
+                <span className="text-primary">Mpalata</span><span className="text-marketplace-teal">Go</span>
+              </span>
+            </div>
+
+            {/* Alph4 AI Feature */}
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 mb-6 ml-2">
               <Bot className="h-4 w-4 text-primary" />
               <span className="text-sm font-medium text-white font-mono">
-                {language === 'sw' ? 'Alph4 inakusaidia kuuza' : 'Alph4 helps you sell'}
+                {language === 'sw' ? 'Alph4 AI inakusaidia kuuza' : 'Alph4 AI helps you sell'}
               </span>
             </div>
 

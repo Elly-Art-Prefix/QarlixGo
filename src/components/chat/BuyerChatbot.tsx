@@ -231,8 +231,8 @@ const BuyerChatbot = () => {
         id: 'welcome',
         role: 'assistant',
         content: language === 'sw' 
-          ? 'Habari! 👋 Mimi ni Alph4, msaidizi wako wa AI. Ninaweza kukusaidia:\n\n🔍 Kutafuta bidhaa (mfano: "nipatie vitabu")\n📷 Tafuta kwa picha - pakia picha kupata bidhaa zinazofanana\n🛒 Kuongeza bidhaa kwenye kikapu\n📦 Kufuatilia maagizo yako\n📞 Pigia simu kwa mazungumzo ya sauti\n\nUnahitaji msaada gani leo?'
-          : "Hello! 👋 I'm Alph4, your AI assistant. I can help you:\n\n🔍 Search products (e.g., \"looking for textbooks\")\n📷 Visual search - upload an image to find similar products\n🛒 Add items to your cart\n📦 Track your orders\n📞 Call for voice conversation\n\nWhat can I help you with today?",
+          ? 'Habari! 👋 Mimi ni Alpha, msaidizi wako wa AI kwenye MpalataGo. Ninaweza kukusaidia:\n\n🔍 Kutafuta bidhaa (mfano: "nipatie vitabu")\n📷 Tafuta kwa picha - pakia picha kupata bidhaa zinazofanana\n🛒 Kuongeza bidhaa kwenye kikapu\n📦 Kufuatilia maagizo yako\n📞 Pigia simu kwa mazungumzo ya sauti\n\nMpalataGo - Mtandao wenye akili unaokufika! Unahitaji msaada gani leo?'
+          : "Hello! 👋 I'm Alpha, your AI assistant on MpalataGo. I can help you:\n\n🔍 Search products (e.g., \"looking for textbooks\")\n📷 Visual search - upload an image to find similar products\n🛒 Add items to your cart\n📦 Track your orders\n📞 Call for voice conversation\n\nMpalataGo - The intelligent network that delivers! What can I help you with today?",
         timestamp: new Date(),
       };
       setMessages([welcomeMessage]);
@@ -492,9 +492,12 @@ const BuyerChatbot = () => {
                 <span className="font-mono font-bold text-lg">α4</span>
               </div>
               <div>
-                <h3 className="font-semibold font-mono">Alph4 <span className="font-sans text-xs opacity-80">Your Assistant..!</span></h3>
+                <h3 className="font-semibold">
+                  <span className="font-mono">Alpha</span>
+                  <span className="font-sans text-xs opacity-80 ml-2">• MpalataGo</span>
+                </h3>
                 <p className="text-xs opacity-80">
-                  {language === 'sw' ? 'Mtandaoni sasa • chat nami' : 'Online • chat with me'}
+                  {language === 'sw' ? 'Mtandaoni sasa • ongea nami' : 'Online • chat with me'}
                 </p>
               </div>
             </div>

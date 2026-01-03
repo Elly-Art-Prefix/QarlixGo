@@ -41,11 +41,11 @@ export const Footer = () => {
           {/* Brand */}
           <div className="col-span-2 md:col-span-4 lg:col-span-1">
             <Link to="/" className="flex items-center gap-2 mb-4">
-              <div className="h-10 w-10 rounded-xl coral-gradient flex items-center justify-center">
-                <ShoppingCart className="h-6 w-6 text-primary-foreground" />
+              <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary via-marketplace-teal to-primary flex items-center justify-center">
+                <span className="font-mono font-bold text-lg text-primary-foreground">M</span>
               </div>
               <span className="font-display text-xl font-semibold text-primary-foreground">
-                Cart4Univ
+                <span className="text-primary">Mpalata</span><span className="text-marketplace-teal">Go</span>
               </span>
             </Link>
             <p className="text-primary-foreground/60 text-sm mb-4">
@@ -106,7 +106,7 @@ export const Footer = () => {
       <div className="border-t border-primary-foreground/10">
         <div className="container mx-auto px-4 py-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-primary-foreground/50">
-            <p>© 2025 Cart4Univ. All Rights Reserved | <a href="https://apx-tech.com" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">APX-Tech Links</a></p>
+            <p>© 2025 MpalataGo. All Rights Reserved | <a href="https://apx-tech.com" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">APX-Tech Links</a></p>
             <div className="flex gap-6">
               <Link to="/privacy" className="hover:text-primary-foreground transition-colors">{t.footer.privacy}</Link>
               <Link to="/terms" className="hover:text-primary-foreground transition-colors">{t.footer.terms}</Link>
