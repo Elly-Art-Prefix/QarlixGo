@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Search, ShoppingCart, User, Menu, X, Store, Heart, LogOut, Sun, Moon, Briefcase, Shield, MessageCircle } from "lucide-react";
+import { MpalataSpider } from "@/components/icons/MpalataSpider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -101,7 +102,7 @@ export const Navbar = () => {
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2 shrink-0">
             <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[hsl(250,70%,55%)] via-[hsl(175,80%,45%)] to-[hsl(250,70%,55%)] flex items-center justify-center shadow-lg shadow-[hsl(175,80%,45%)]/20">
-              <span className="font-mono font-bold text-sm text-white">M</span>
+              <MpalataSpider size={22} className="text-white" />
             </div>
             <span className="font-display text-xl font-semibold text-foreground hidden sm:block tracking-tight">
               <span className="bg-gradient-to-r from-[hsl(250,70%,65%)] to-[hsl(175,80%,50%)] bg-clip-text text-transparent font-bold">MPALATA</span><span className="text-[hsl(35,95%,55%)] font-bold">Go</span>
