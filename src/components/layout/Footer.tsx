@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { ShoppingCart, Facebook, Twitter, Instagram, Linkedin } from "lucide-react";
+import { Facebook, Twitter, Instagram, Linkedin } from "lucide-react";
+import { MpalataSpider } from "@/components/icons/MpalataSpider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -42,7 +43,7 @@ export const Footer = () => {
           <div className="col-span-2 md:col-span-4 lg:col-span-1">
             <Link to="/" className="flex items-center gap-2 mb-4">
               <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[hsl(250,70%,55%)] via-[hsl(175,80%,45%)] to-[hsl(250,70%,55%)] flex items-center justify-center shadow-lg shadow-[hsl(175,80%,45%)]/20">
-                <span className="font-mono font-bold text-lg text-white">M</span>
+                <MpalataSpider size={26} className="text-white" />
               </div>
               <span className="font-display text-xl font-semibold tracking-tight">
                 <span className="bg-gradient-to-r from-[hsl(250,70%,65%)] to-[hsl(175,80%,50%)] bg-clip-text text-transparent font-bold">MPALATA</span><span className="text-[hsl(35,95%,55%)] font-bold">Go</span>
