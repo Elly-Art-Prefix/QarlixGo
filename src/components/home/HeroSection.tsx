@@ -32,80 +32,51 @@ export const HeroSection = () => {
 
       <div className="container mx-auto px-4 py-24 lg:py-32 relative z-10">
         <div className="max-w-5xl mx-auto text-center">
-          {/* Brand Logo Badge */}
-          <div className="flex justify-center mb-4 animate-fade-up">
-            <div className="inline-flex items-center gap-3 px-5 py-2 rounded-2xl bg-white/5 backdrop-blur-md border border-white/10 shadow-lg">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary via-marketplace-teal to-primary flex items-center justify-center">
-                <span className="font-mono font-bold text-sm text-white">M</span>
-              </div>
-              <span className="font-display text-lg font-semibold text-white">
-                <span className="text-primary">Mpalata</span><span className="text-marketplace-teal">Go</span>
-              </span>
-            </div>
-          </div>
-
-          {/* Alph4 AI Voice Badge */}
+          {/* Main Badge - Marketplace Focus */}
           <Badge 
             variant="outline" 
-            className="mb-4 px-4 py-1.5 text-sm border-primary/40 text-primary bg-primary/10 backdrop-blur-md shadow-lg animate-fade-up font-mono"
+            className="mb-6 px-6 py-2 text-base border-white/20 text-white bg-white/5 backdrop-blur-md shadow-lg animate-fade-up"
           >
-            <Mic className="h-3.5 w-3.5 mr-2" />
-            {language === 'sw' ? 'Ongea tu - Alph4 AI anakuelewa' : 'Speak to shop - Alph4 AI understands'}
-          </Badge>
-
-          {/* Main Badge - Voice First */}
-          <Badge 
-            variant="outline" 
-            className="mb-8 px-6 py-2 text-base border-white/20 text-white bg-white/5 backdrop-blur-md shadow-lg animate-fade-up stagger-1"
-          >
-            <Globe className="h-4 w-4 mr-2 text-marketplace-teal" />
-            🇹🇿 {language === 'sw' ? 'Soko la Kwanza la Sauti' : 'Voice-First AI Marketplace'}
+            <Globe className="h-4 w-4 mr-2 text-accent" />
+            🇹🇿 {language === 'sw' ? 'Soko la Kwanza la Sauti' : 'Voice-First Marketplace'}
           </Badge>
           
-          {/* Main Heading - MpalataGo Brand Message */}
-          <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl xl:text-8xl font-bold text-white mb-8 leading-tight animate-fade-up stagger-2 drop-shadow-2xl tracking-tight">
-            {language === 'sw' ? 'Nunua na Uza kwa' : 'Buy & Sell with'}{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-marketplace-teal to-primary">
-              {language === 'sw' ? 'Sauti Yako' : 'Your Voice'}
+          {/* Main Heading - Service Focused */}
+          <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl xl:text-8xl font-bold text-white mb-8 leading-tight animate-fade-up stagger-1 drop-shadow-2xl tracking-tight">
+            {language === 'sw' ? 'Pata Unachohitaji' : 'Get What You Need'}{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-accent to-primary">
+              {language === 'sw' ? 'Haraka' : 'Fast'}
             </span>
           </h1>
           
-          {/* Glassmorphic Description Card - Brand Message */}
-          <div className="backdrop-blur-lg bg-white/5 border border-white/10 rounded-3xl p-6 lg:p-8 mb-10 max-w-3xl mx-auto shadow-2xl animate-fade-up stagger-3">
+          {/* Glassmorphic Description Card - Service & AI Balance */}
+          <div className="backdrop-blur-lg bg-white/5 border border-white/10 rounded-3xl p-6 lg:p-8 mb-10 max-w-3xl mx-auto shadow-2xl animate-fade-up stagger-2">
             <p className="text-lg sm:text-xl lg:text-2xl text-white/80 leading-relaxed">
               {language === 'sw' 
-                ? 'Mtandao wenye akili unaokufika. Ungana na wauzaji kutoka mitaani hadi chuoni kwa kutumia sauti tu. Haraka, rahisi, smart.' 
-                : 'The intelligent network that delivers. Connect with vendors from streets to campuses using just your voice. Fast, easy, smart.'}
+                ? 'Ungana na wauzaji wa mitaani na maduka karibu nawe. Nunua kwa urahisi - ongea au tafuta, sisi tunakusaidia kupata.' 
+                : 'Connect with local vendors and shops near you. Shop effortlessly - speak or search, we help you find it.'}
             </p>
             
-            {/* Tagline */}
-            <p className="mt-4 text-sm font-mono text-marketplace-teal/80">
-              {language === 'sw' 
-                ? '"Mpalata" = Kasi + Mtandao | "Go" = Utekelezaji wa Haraka' 
-                : '"Mpalata" = Speed + Network | "Go" = Fast Action'}
-            </p>
-          </div>
-
-          {/* AI Smart Feature Highlight */}
-          <div className="flex justify-center mb-8 animate-fade-up stagger-3">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/20 backdrop-blur-md border border-primary/30">
-              <Bot className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium text-white font-mono">
-                {language === 'sw' ? 'Alph4 anakusaidia kupata bidhaa bora' : 'Alph4 helps you find the best deals'}
+            {/* AI Feature - Subtle mention */}
+            <div className="mt-4 flex items-center justify-center gap-2 text-sm text-accent/80">
+              <Sparkles className="h-4 w-4" />
+              <span className="font-mono">
+                {language === 'sw' 
+                  ? 'AI inakusaidia kupata bidhaa bora' 
+                  : 'AI-powered to find the best deals'}
               </span>
             </div>
           </div>
 
           {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-14 animate-fade-up stagger-4">
+          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-14 animate-fade-up stagger-3">
             <Button 
               size="lg" 
               className="group text-lg px-8 py-6 bg-primary hover:bg-primary/90 text-white shadow-xl shadow-primary/30 backdrop-blur-sm font-semibold" 
               asChild
             >
               <Link to="/products">
-                <Mic className="h-5 w-5 mr-2" />
-                {language === 'sw' ? 'Anza Kununua' : 'Start Shopping'}
+                {language === 'sw' ? 'Tazama Bidhaa' : 'Browse Products'}
                 <ArrowRight className="h-5 w-5 ml-2 transition-transform group-hover:translate-x-1" />
               </Link>
             </Button>
@@ -122,21 +93,21 @@ export const HeroSection = () => {
           </div>
 
           {/* Glassmorphic Trust Badges */}
-          <div className="flex flex-wrap justify-center gap-4 lg:gap-6 animate-fade-up stagger-5">
+          <div className="flex flex-wrap justify-center gap-4 lg:gap-6 animate-fade-up stagger-4">
             <div className="flex items-center gap-3 px-5 py-3 rounded-2xl bg-white/5 backdrop-blur-md border border-white/10 shadow-lg">
-              <div className="p-2 rounded-xl bg-primary/20">
-                <Mic className="h-5 w-5 text-primary" />
+              <div className="p-2 rounded-xl bg-accent/20">
+                <Zap className="h-5 w-5 text-accent" />
               </div>
               <span className="text-sm font-medium text-white">
-                {language === 'sw' ? 'Ununuzi kwa Sauti' : 'Voice Shopping'}
+                {language === 'sw' ? 'Haraka Sana' : 'Lightning Fast'}
               </span>
             </div>
             <div className="flex items-center gap-3 px-5 py-3 rounded-2xl bg-white/5 backdrop-blur-md border border-white/10 shadow-lg">
-              <div className="p-2 rounded-xl bg-marketplace-teal/20">
-                <Truck className="h-5 w-5 text-marketplace-teal" />
+              <div className="p-2 rounded-xl bg-primary/20">
+                <Truck className="h-5 w-5 text-primary" />
               </div>
               <span className="text-sm font-medium text-white">
-                {language === 'sw' ? 'Usafirishaji wa Haraka' : 'Fast Delivery'}
+                {language === 'sw' ? 'Usafirishaji Rahisi' : 'Easy Delivery'}
               </span>
             </div>
             <div className="flex items-center gap-3 px-5 py-3 rounded-2xl bg-white/5 backdrop-blur-md border border-white/10 shadow-lg">
