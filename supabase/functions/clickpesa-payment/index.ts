@@ -173,8 +173,9 @@ Deno.serve(async (req) => {
     const formattedPhone = formatPhoneNumber(phoneNumber);
     console.log(`Formatted phone: ${formattedPhone}`);
 
-    // Generate unique order reference
-    const orderReference = `STZ-${orderId.substring(0, 8)}-${Date.now()}`;
+    // Generate unique order reference (alphanumeric only - ClickPesa requirement)
+    const alphanumericOrderId = orderId.replace(/-/g, '').substring(0, 8).toUpperCase();
+    const orderReference = `STZ${alphanumericOrderId}${Date.now()}`;
 
     // Create transaction record
     const { data: transaction, error: txError } = await supabase
