@@ -41,11 +41,11 @@ export const Footer = () => {
           {/* Brand */}
           <div className="col-span-2 md:col-span-4 lg:col-span-1">
             <Link to="/" className="flex items-center gap-2 mb-4">
-              <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary via-marketplace-teal to-primary flex items-center justify-center">
-                <span className="font-mono font-bold text-lg text-primary-foreground">M</span>
+              <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[hsl(250,70%,55%)] via-[hsl(175,80%,45%)] to-[hsl(250,70%,55%)] flex items-center justify-center shadow-lg shadow-[hsl(175,80%,45%)]/20">
+                <span className="font-mono font-bold text-lg text-white">M</span>
               </div>
-              <span className="font-display text-xl font-semibold text-primary-foreground">
-                <span className="text-primary">Mpalata</span><span className="text-marketplace-teal">Go</span>
+              <span className="font-display text-xl font-semibold tracking-tight">
+                <span className="bg-gradient-to-r from-[hsl(250,70%,65%)] to-[hsl(175,80%,50%)] bg-clip-text text-transparent font-bold">MPALATA</span><span className="text-[hsl(35,95%,55%)] font-bold">Go</span>
               </span>
             </Link>
             <p className="text-primary-foreground/60 text-sm mb-4">
