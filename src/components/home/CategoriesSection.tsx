@@ -56,10 +56,14 @@ export const CategoriesSection = () => {
   ];
 
   return (
-    <section className="py-16 lg:py-24">
-      <div className="container mx-auto px-4">
+    <section className="py-16 lg:py-24 relative overflow-hidden">
+      {/* Glassmorphic background elements */}
+      <div className="absolute top-10 left-20 w-64 h-64 bg-primary/10 rounded-full blur-3xl" />
+      <div className="absolute bottom-10 right-20 w-48 h-48 bg-marketplace-teal/10 rounded-full blur-3xl" />
+
+      <div className="container mx-auto px-4 relative z-10">
         <div className="text-center mb-12">
-          <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-4">
+          <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-4 tracking-tight">
             {t.categories.title}
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
@@ -74,19 +78,19 @@ export const CategoriesSection = () => {
               <Link
                 key={category.slug}
                 to={`/category/${category.slug}`}
-                className="group relative overflow-hidden rounded-2xl bg-card border border-border p-6 hover-lift animate-fade-up"
+                className="group relative overflow-hidden rounded-2xl backdrop-blur-lg bg-card/80 border border-border/50 p-6 hover-lift animate-fade-up shadow-lg"
                 style={{ animationDelay: `${index * 0.05}s` }}
               >
-                <div className={`inline-flex p-3 rounded-xl ${category.color} mb-4 transition-transform group-hover:scale-110`}>
+                <div className={`inline-flex p-3 rounded-xl ${category.color} mb-4 transition-transform group-hover:scale-110 backdrop-blur-sm`}>
                   <Icon className="h-6 w-6" />
                 </div>
                 <h3 className="font-semibold text-foreground mb-1 group-hover:text-primary transition-colors">
                   {category.name}
                 </h3>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-muted-foreground font-mono">
                   {formatCount(categoryCounts[category.slug] || 0)} {language === 'sw' ? 'bidhaa' : 'products'}
                 </p>
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/0 to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/0 to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity" />
               </Link>
             );
           })}
