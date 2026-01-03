@@ -106,18 +106,23 @@ export const FeaturedProducts = () => {
   }
 
   return (
-    <section className="py-16 lg:py-24 bg-secondary/30">
-      <div className="container mx-auto px-4">
+    <section className="py-16 lg:py-24 relative overflow-hidden">
+      {/* Glassmorphic background */}
+      <div className="absolute inset-0 bg-secondary/20 backdrop-blur-3xl" />
+      <div className="absolute top-20 right-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl" />
+      <div className="absolute bottom-20 left-10 w-56 h-56 bg-marketplace-warning/10 rounded-full blur-3xl" />
+
+      <div className="container mx-auto px-4 relative z-10">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-12">
           <div>
-            <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-2">
+            <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-2 tracking-tight">
               {t.featured.title}
             </h2>
             <p className="text-muted-foreground">
               {t.featured.subtitle}
             </p>
           </div>
-          <Button variant="outline" className="group" asChild>
+          <Button variant="outline" className="group backdrop-blur-sm bg-card/50" asChild>
             <Link to="/products">
               {t.featured.viewAll}
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -130,7 +135,7 @@ export const FeaturedProducts = () => {
             <Link
               key={product.id}
               to={`/products/${product.id}`}
-              className="group bg-card rounded-2xl border border-border overflow-hidden hover-lift animate-fade-up"
+              className="group backdrop-blur-lg bg-card/80 rounded-2xl border border-border/50 overflow-hidden hover-lift animate-fade-up shadow-lg"
               style={{ animationDelay: `${index * 0.05}s` }}
             >
               {/* Image Container */}
@@ -147,20 +152,20 @@ export const FeaturedProducts = () => {
                   </div>
                 )}
                 {product.original_price && product.original_price > product.price && (
-                  <Badge variant="coral" className="absolute top-3 left-3">
+                  <Badge variant="coral" className="absolute top-3 left-3 backdrop-blur-sm">
                     {Math.round((1 - product.price / product.original_price) * 100)}% OFF
                   </Badge>
                 )}
                 {product.is_featured && (
-                  <Badge variant="teal" className="absolute top-3 left-3">
+                  <Badge variant="teal" className="absolute top-3 left-3 backdrop-blur-sm">
                     {language === 'sw' ? 'Maarufu' : 'Featured'}
                   </Badge>
                 )}
-                <button className="absolute top-3 right-3 p-2 rounded-full bg-background/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-background">
+                <button className="absolute top-3 right-3 p-2 rounded-full bg-background/60 backdrop-blur-md opacity-0 group-hover:opacity-100 transition-opacity hover:bg-background/80">
                   <Heart className="h-4 w-4 text-foreground" />
                 </button>
                 <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
-                  <Button size="sm" variant="hero" className="w-full" onClick={(e) => handleAddToCart(e, product)}>
+                  <Button size="sm" variant="hero" className="w-full backdrop-blur-sm" onClick={(e) => handleAddToCart(e, product)}>
                     <ShoppingCart className="h-4 w-4 mr-1" />
                     {t.featured.addToCart}
                   </Button>
@@ -169,7 +174,7 @@ export const FeaturedProducts = () => {
 
               {/* Content */}
               <div className="p-4">
-                <p className="text-xs text-muted-foreground mb-1">
+                <p className="text-xs text-muted-foreground mb-1 font-mono">
                   {product.seller?.store_name || 'Unknown Seller'}
                 </p>
                 <h3 className="font-medium text-foreground text-sm lg:text-base mb-2 line-clamp-2 group-hover:text-primary transition-colors">
@@ -177,13 +182,13 @@ export const FeaturedProducts = () => {
                 </h3>
                 <div className="flex items-center gap-1 mb-2">
                   <Star className="h-3.5 w-3.5 fill-marketplace-amber text-marketplace-amber" />
-                  <span className="text-sm font-medium text-foreground">{Number(product.rating || 0).toFixed(1)}</span>
+                  <span className="text-sm font-medium text-foreground font-mono">{Number(product.rating || 0).toFixed(1)}</span>
                   <span className="text-xs text-muted-foreground">({product.total_reviews || 0})</span>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-bold text-foreground">{formatCurrency(product.price)}</span>
+                  <span className="font-bold text-foreground font-mono">{formatCurrency(product.price)}</span>
                   {product.original_price && product.original_price > product.price && (
-                    <span className="text-sm text-muted-foreground line-through">
+                    <span className="text-sm text-muted-foreground line-through font-mono">
                       {formatCurrency(product.original_price)}
                     </span>
                   )}

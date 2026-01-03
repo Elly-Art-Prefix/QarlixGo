@@ -59,18 +59,22 @@ export const SellerSpotlight = () => {
   }
 
   return (
-    <section className="py-16 lg:py-24">
-      <div className="container mx-auto px-4">
+    <section className="py-16 lg:py-24 relative overflow-hidden">
+      {/* Glassmorphic background elements */}
+      <div className="absolute top-20 left-20 w-64 h-64 bg-marketplace-teal/10 rounded-full blur-3xl" />
+      <div className="absolute bottom-20 right-20 w-48 h-48 bg-primary/10 rounded-full blur-3xl" />
+
+      <div className="container mx-auto px-4 relative z-10">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-12">
           <div>
-            <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-2">
+            <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-2 tracking-tight">
               {t.sellers.title}
             </h2>
             <p className="text-muted-foreground">
               {t.sellers.subtitle}
             </p>
           </div>
-          <Button variant="outline" className="group" asChild>
+          <Button variant="outline" className="group backdrop-blur-sm bg-card/50" asChild>
             <Link to="/sellers">
               {t.sellers.viewAll}
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -83,7 +87,7 @@ export const SellerSpotlight = () => {
             <Link
               key={seller.id}
               to={`/store/${seller.store_slug}`}
-              className="group bg-card rounded-2xl border border-border overflow-hidden hover-lift animate-fade-up"
+              className="group backdrop-blur-lg bg-card/80 rounded-2xl border border-border/50 overflow-hidden hover-lift animate-fade-up shadow-lg"
               style={{ animationDelay: `${index * 0.1}s` }}
             >
               {/* Cover Image */}
@@ -97,14 +101,14 @@ export const SellerSpotlight = () => {
                 ) : (
                   <div className="w-full h-full bg-gradient-to-r from-primary/10 to-primary/5" />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent backdrop-blur-[2px]" />
               </div>
 
               {/* Content */}
               <div className="relative px-4 pb-4">
                 {/* Avatar */}
                 <div className="absolute -top-8 left-4">
-                  <div className="w-16 h-16 rounded-xl border-4 border-background bg-muted overflow-hidden shadow-lg">
+                  <div className="w-16 h-16 rounded-xl border-4 border-background bg-muted overflow-hidden shadow-lg backdrop-blur-sm">
                     {seller.logo_url ? (
                       <img
                         src={seller.logo_url}
@@ -139,10 +143,10 @@ export const SellerSpotlight = () => {
                   <div className="flex items-center justify-between text-sm">
                     <div className="flex items-center gap-1">
                       <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                      <span className="font-medium">{Number(seller.rating || 0).toFixed(1)}</span>
+                      <span className="font-medium font-mono">{Number(seller.rating || 0).toFixed(1)}</span>
                       <span className="text-muted-foreground">({seller.total_reviews || 0})</span>
                     </div>
-                    <div className="flex items-center gap-1 text-muted-foreground">
+                    <div className="flex items-center gap-1 text-muted-foreground font-mono">
                       <Package className="w-3 h-3" />
                       {seller.total_products || 0} {language === 'sw' ? 'bidhaa' : 'products'}
                     </div>

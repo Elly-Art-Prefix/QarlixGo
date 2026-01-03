@@ -55,9 +55,13 @@ export const StatsSection = () => {
         }} />
       </div>
 
-      <div className="container mx-auto px-4 relative">
+      {/* Glassmorphic floating elements */}
+      <div className="absolute top-10 left-20 w-48 h-48 bg-primary/20 rounded-full blur-3xl" />
+      <div className="absolute bottom-10 right-20 w-64 h-64 bg-marketplace-teal/15 rounded-full blur-3xl" />
+
+      <div className="container mx-auto px-4 relative z-10">
         <div className="text-center mb-12">
-          <h2 className="font-display text-3xl lg:text-4xl font-bold text-primary-foreground mb-4">
+          <h2 className="font-display text-3xl lg:text-4xl font-bold text-primary-foreground mb-4 tracking-tight">
             {t.stats.title}
           </h2>
           <p className="text-primary-foreground/70 max-w-2xl mx-auto">
@@ -71,13 +75,13 @@ export const StatsSection = () => {
             return (
               <div 
                 key={stat.label} 
-                className="text-center animate-fade-up"
+                className="text-center animate-fade-up backdrop-blur-sm bg-white/5 rounded-2xl p-6 border border-white/10"
                 style={{ animationDelay: `${index * 0.1}s` }}
               >
-                <div className="inline-flex p-3 rounded-2xl bg-primary-foreground/10 mb-4">
+                <div className="inline-flex p-3 rounded-2xl bg-primary-foreground/10 backdrop-blur-md mb-4 border border-white/10">
                   <Icon className="h-6 w-6 text-marketplace-coral" />
                 </div>
-                <div className="font-display text-3xl lg:text-4xl font-bold text-primary-foreground mb-1">
+                <div className="font-display text-3xl lg:text-4xl font-bold text-primary-foreground mb-1 font-mono tracking-tight">
                   {stat.value}
                 </div>
                 <div className="text-primary-foreground/60 text-sm">
