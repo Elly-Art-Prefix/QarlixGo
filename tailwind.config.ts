@@ -14,9 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Space Grotesk', 'system-ui', 'sans-serif'],
-        display: ['Space Grotesk', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
+        sans: ['Orbitron', 'system-ui', 'sans-serif'],
+        display: ['Orbitron', 'system-ui', 'sans-serif'],
+        mono: ['Fira Code', 'monospace'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -67,6 +67,7 @@ export default {
           slate: "hsl(var(--marketplace-slate))",
           primary: "hsl(var(--marketplace-primary))",
           "primary-light": "hsl(var(--marketplace-primary-light))",
+          teal: "hsl(var(--marketplace-teal))",
           success: "hsl(var(--marketplace-success))",
           warning: "hsl(var(--marketplace-warning))",
         },

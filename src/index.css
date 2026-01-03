@@ -4,107 +4,108 @@
 
 @layer base {
   :root {
-    --background: 45 15% 97%;
-    --foreground: 35 25% 10%;
+    --background: 250 25% 97%;
+    --foreground: 250 30% 10%;
 
     --card: 0 0% 100%;
-    --card-foreground: 35 25% 10%;
+    --card-foreground: 250 30% 10%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 35 25% 10%;
+    --popover-foreground: 250 30% 10%;
 
-    /* Green theme */
-    --primary: 158 64% 42%;
+    /* Bluish-Purple & Teal theme */
+    --primary: 250 70% 60%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 45 20% 94%;
-    --secondary-foreground: 35 25% 10%;
+    --secondary: 250 20% 94%;
+    --secondary-foreground: 250 30% 10%;
 
-    --muted: 45 15% 92%;
-    --muted-foreground: 35 10% 45%;
+    --muted: 250 15% 92%;
+    --muted-foreground: 250 10% 45%;
 
-    --accent: 45 25% 90%;
-    --accent-foreground: 35 25% 10%;
+    --accent: 175 80% 45%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 45 15% 85%;
-    --input: 45 15% 85%;
-    --ring: 158 64% 42%;
+    --border: 250 15% 85%;
+    --input: 250 15% 85%;
+    --ring: 250 70% 60%;
 
     --radius: 0.75rem;
 
-    /* Custom marketplace tokens - Green Theme */
-    --marketplace-navy: 35 30% 8%;
-    --marketplace-slate: 35 20% 20%;
-    --marketplace-primary: 158 64% 42%;
-    --marketplace-primary-light: 158 64% 55%;
-    --marketplace-success: 142 71% 45%;
-    --marketplace-warning: 38 92% 50%;
+    /* Custom marketplace tokens - Bluish-Purple & Teal Theme */
+    --marketplace-navy: 250 40% 8%;
+    --marketplace-slate: 250 25% 20%;
+    --marketplace-primary: 250 70% 60%;
+    --marketplace-primary-light: 250 70% 70%;
+    --marketplace-teal: 175 80% 45%;
+    --marketplace-success: 175 80% 45%;
+    --marketplace-warning: 35 95% 55%;
 
-    /* Gradients - Green Theme */
-    --gradient-hero: linear-gradient(135deg, hsl(35 30% 8%) 0%, hsl(35 25% 12%) 50%, hsl(40 20% 15%) 100%);
-    --gradient-primary: linear-gradient(135deg, hsl(158 64% 42%) 0%, hsl(158 64% 55%) 100%);
-    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(45 20% 98%) 100%);
-    --gradient-subtle: linear-gradient(180deg, hsl(45 20% 97%) 0%, hsl(45 15% 94%) 100%);
+    /* Gradients - Bluish-Purple & Teal Theme */
+    --gradient-hero: linear-gradient(135deg, hsl(250 40% 8%) 0%, hsl(250 35% 12%) 50%, hsl(260 30% 15%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(250 70% 60%) 0%, hsl(175 80% 45%) 100%);
+    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(250 20% 98%) 100%);
+    --gradient-subtle: linear-gradient(180deg, hsl(250 20% 97%) 0%, hsl(250 15% 94%) 100%);
 
     /* Shadows */
-    --shadow-sm: 0 1px 2px 0 hsl(35 30% 8% / 0.05);
-    --shadow-md: 0 4px 6px -1px hsl(35 30% 8% / 0.07), 0 2px 4px -2px hsl(35 30% 8% / 0.05);
-    --shadow-lg: 0 10px 15px -3px hsl(35 30% 8% / 0.08), 0 4px 6px -4px hsl(35 30% 8% / 0.05);
-    --shadow-xl: 0 20px 25px -5px hsl(35 30% 8% / 0.1), 0 8px 10px -6px hsl(35 30% 8% / 0.05);
-    --shadow-glow: 0 0 40px hsl(158 64% 42% / 0.3);
-    --shadow-card-hover: 0 20px 40px -10px hsl(35 30% 8% / 0.15);
+    --shadow-sm: 0 1px 2px 0 hsl(250 40% 8% / 0.05);
+    --shadow-md: 0 4px 6px -1px hsl(250 40% 8% / 0.07), 0 2px 4px -2px hsl(250 40% 8% / 0.05);
+    --shadow-lg: 0 10px 15px -3px hsl(250 40% 8% / 0.08), 0 4px 6px -4px hsl(250 40% 8% / 0.05);
+    --shadow-xl: 0 20px 25px -5px hsl(250 40% 8% / 0.1), 0 8px 10px -6px hsl(250 40% 8% / 0.05);
+    --shadow-glow: 0 0 40px hsl(250 70% 60% / 0.3);
+    --shadow-card-hover: 0 20px 40px -10px hsl(250 40% 8% / 0.15);
 
     /* Sidebar defaults */
-    --sidebar-background: 45 15% 98%;
-    --sidebar-foreground: 35 20% 26%;
-    --sidebar-primary: 158 64% 42%;
+    --sidebar-background: 250 15% 98%;
+    --sidebar-foreground: 250 20% 26%;
+    --sidebar-primary: 250 70% 60%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 45 15% 95%;
-    --sidebar-accent-foreground: 35 20% 10%;
-    --sidebar-border: 45 13% 91%;
-    --sidebar-ring: 158 64% 42%;
+    --sidebar-accent: 250 15% 95%;
+    --sidebar-accent-foreground: 250 20% 10%;
+    --sidebar-border: 250 13% 91%;
+    --sidebar-ring: 250 70% 60%;
   }
 
   .dark {
-    --background: 35 30% 6%;
-    --foreground: 45 30% 98%;
+    --background: 250 40% 6%;
+    --foreground: 250 30% 98%;
 
-    --card: 35 30% 8%;
-    --card-foreground: 45 30% 98%;
+    --card: 250 40% 8%;
+    --card-foreground: 250 30% 98%;
 
-    --popover: 35 30% 8%;
-    --popover-foreground: 45 30% 98%;
+    --popover: 250 40% 8%;
+    --popover-foreground: 250 30% 98%;
 
-    --primary: 158 64% 42%;
+    --primary: 250 70% 60%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 35 20% 15%;
-    --secondary-foreground: 45 30% 98%;
+    --secondary: 250 25% 15%;
+    --secondary-foreground: 250 30% 98%;
 
-    --muted: 35 20% 15%;
-    --muted-foreground: 35 15% 60%;
+    --muted: 250 25% 15%;
+    --muted-foreground: 250 15% 60%;
 
-    --accent: 35 20% 18%;
-    --accent-foreground: 45 30% 98%;
+    --accent: 175 80% 45%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 62% 30%;
-    --destructive-foreground: 45 30% 98%;
+    --destructive-foreground: 250 30% 98%;
 
-    --border: 35 20% 18%;
-    --input: 35 20% 18%;
-    --ring: 158 64% 42%;
+    --border: 250 25% 18%;
+    --input: 250 25% 18%;
+    --ring: 250 70% 60%;
 
-    --sidebar-background: 35 30% 8%;
-    --sidebar-foreground: 45 15% 95%;
-    --sidebar-primary: 158 64% 42%;
+    --sidebar-background: 250 40% 8%;
+    --sidebar-foreground: 250 15% 95%;
+    --sidebar-primary: 250 70% 60%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 35 20% 15%;
-    --sidebar-accent-foreground: 45 15% 95%;
-    --sidebar-border: 35 20% 18%;
-    --sidebar-ring: 158 64% 42%;
+    --sidebar-accent: 250 25% 15%;
+    --sidebar-accent-foreground: 250 15% 95%;
+    --sidebar-border: 250 25% 18%;
+    --sidebar-ring: 250 70% 60%;
   }
 }
 
@@ -115,17 +116,17 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: 'Orbitron', sans-serif;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: 'Orbitron', sans-serif;
     font-weight: 600;
   }
 
   /* Tech mono font for special elements */
   .font-mono, code, pre, .tech-mono {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'Fira Code', monospace;
   }
 }
 
