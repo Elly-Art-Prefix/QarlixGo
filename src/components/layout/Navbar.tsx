@@ -100,11 +100,11 @@ export const Navbar = () => {
         <div className="flex h-16 items-center justify-between gap-4">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2 shrink-0">
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-primary via-marketplace-teal to-primary flex items-center justify-center">
-              <span className="font-mono font-bold text-sm text-primary-foreground">M</span>
+            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[hsl(250,70%,55%)] via-[hsl(175,80%,45%)] to-[hsl(250,70%,55%)] flex items-center justify-center shadow-lg shadow-[hsl(175,80%,45%)]/20">
+              <span className="font-mono font-bold text-sm text-white">M</span>
             </div>
-            <span className="font-display text-xl font-semibold text-foreground hidden sm:block">
-              <span className="text-primary">Mpalata</span><span className="text-marketplace-teal">Go</span>
+            <span className="font-display text-xl font-semibold text-foreground hidden sm:block tracking-tight">
+              <span className="bg-gradient-to-r from-[hsl(250,70%,65%)] to-[hsl(175,80%,50%)] bg-clip-text text-transparent font-bold">MPALATA</span><span className="text-[hsl(35,95%,55%)] font-bold">Go</span>
             </span>
           </Link>
 
