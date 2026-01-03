@@ -4,108 +4,126 @@
 
 @layer base {
   :root {
-    --background: 250 25% 97%;
-    --foreground: 250 30% 10%;
+    --background: 200 20% 97%;
+    --foreground: 200 30% 10%;
 
     --card: 0 0% 100%;
-    --card-foreground: 250 30% 10%;
+    --card-foreground: 200 30% 10%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 250 30% 10%;
+    --popover-foreground: 200 30% 10%;
 
-    /* Bluish-Purple & Teal theme */
-    --primary: 250 70% 60%;
+    /* Fire, Water, Earth, Air Theme */
+    --primary: 25 95% 53%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 250 20% 94%;
-    --secondary-foreground: 250 30% 10%;
+    --secondary: 200 20% 94%;
+    --secondary-foreground: 200 30% 10%;
 
-    --muted: 250 15% 92%;
-    --muted-foreground: 250 10% 45%;
+    --muted: 200 15% 92%;
+    --muted-foreground: 200 10% 45%;
 
-    --accent: 175 80% 45%;
+    --accent: 185 75% 45%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 250 15% 85%;
-    --input: 250 15% 85%;
-    --ring: 250 70% 60%;
+    --border: 200 15% 85%;
+    --input: 200 15% 85%;
+    --ring: 25 95% 53%;
 
     --radius: 0.75rem;
 
-    /* Custom marketplace tokens - Bluish-Purple & Teal Theme */
-    --marketplace-navy: 250 40% 8%;
-    --marketplace-slate: 250 25% 20%;
-    --marketplace-primary: 250 70% 60%;
-    --marketplace-primary-light: 250 70% 70%;
-    --marketplace-teal: 175 80% 45%;
-    --marketplace-success: 175 80% 45%;
+    /* Elemental Colors */
+    --fire: 25 95% 53%;
+    --fire-light: 35 95% 60%;
+    --water: 195 85% 50%;
+    --water-light: 185 75% 55%;
+    --earth: 85 65% 45%;
+    --earth-light: 95 60% 55%;
+    --air: 190 50% 75%;
+    --air-light: 200 40% 85%;
+
+    /* Custom marketplace tokens - Elemental Theme */
+    --marketplace-navy: 200 50% 10%;
+    --marketplace-slate: 200 30% 20%;
+    --marketplace-primary: 25 95% 53%;
+    --marketplace-primary-light: 35 95% 60%;
+    --marketplace-water: 195 85% 50%;
+    --marketplace-earth: 85 65% 45%;
+    --marketplace-fire: 25 95% 53%;
+    --marketplace-air: 190 50% 75%;
+    --marketplace-success: 85 65% 45%;
     --marketplace-warning: 35 95% 55%;
 
-    /* Gradients - Bluish-Purple & Teal Theme */
-    --gradient-hero: linear-gradient(135deg, hsl(250 40% 8%) 0%, hsl(250 35% 12%) 50%, hsl(260 30% 15%) 100%);
-    --gradient-primary: linear-gradient(135deg, hsl(250 70% 60%) 0%, hsl(175 80% 45%) 100%);
-    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(250 20% 98%) 100%);
-    --gradient-subtle: linear-gradient(180deg, hsl(250 20% 97%) 0%, hsl(250 15% 94%) 100%);
+    /* Gradients - Elemental Theme */
+    --gradient-hero: linear-gradient(135deg, hsl(200 50% 10%) 0%, hsl(195 45% 15%) 50%, hsl(25 40% 12%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(25 95% 53%) 0%, hsl(35 95% 60%) 100%);
+    --gradient-water: linear-gradient(135deg, hsl(195 85% 50%) 0%, hsl(185 75% 55%) 100%);
+    --gradient-earth: linear-gradient(135deg, hsl(85 65% 45%) 0%, hsl(95 60% 55%) 100%);
+    --gradient-fire: linear-gradient(135deg, hsl(15 90% 50%) 0%, hsl(35 95% 55%) 100%);
+    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(200 20% 98%) 100%);
+    --gradient-subtle: linear-gradient(180deg, hsl(200 20% 97%) 0%, hsl(200 15% 94%) 100%);
 
     /* Shadows */
-    --shadow-sm: 0 1px 2px 0 hsl(250 40% 8% / 0.05);
-    --shadow-md: 0 4px 6px -1px hsl(250 40% 8% / 0.07), 0 2px 4px -2px hsl(250 40% 8% / 0.05);
-    --shadow-lg: 0 10px 15px -3px hsl(250 40% 8% / 0.08), 0 4px 6px -4px hsl(250 40% 8% / 0.05);
-    --shadow-xl: 0 20px 25px -5px hsl(250 40% 8% / 0.1), 0 8px 10px -6px hsl(250 40% 8% / 0.05);
-    --shadow-glow: 0 0 40px hsl(250 70% 60% / 0.3);
-    --shadow-card-hover: 0 20px 40px -10px hsl(250 40% 8% / 0.15);
+    --shadow-sm: 0 1px 2px 0 hsl(200 50% 10% / 0.05);
+    --shadow-md: 0 4px 6px -1px hsl(200 50% 10% / 0.07), 0 2px 4px -2px hsl(200 50% 10% / 0.05);
+    --shadow-lg: 0 10px 15px -3px hsl(200 50% 10% / 0.08), 0 4px 6px -4px hsl(200 50% 10% / 0.05);
+    --shadow-xl: 0 20px 25px -5px hsl(200 50% 10% / 0.1), 0 8px 10px -6px hsl(200 50% 10% / 0.05);
+    --shadow-glow-fire: 0 0 40px hsl(25 95% 53% / 0.4);
+    --shadow-glow-water: 0 0 40px hsl(195 85% 50% / 0.4);
+    --shadow-glow-earth: 0 0 40px hsl(85 65% 45% / 0.4);
+    --shadow-card-hover: 0 20px 40px -10px hsl(200 50% 10% / 0.15);
 
     /* Sidebar defaults */
-    --sidebar-background: 250 15% 98%;
-    --sidebar-foreground: 250 20% 26%;
-    --sidebar-primary: 250 70% 60%;
+    --sidebar-background: 200 15% 98%;
+    --sidebar-foreground: 200 20% 26%;
+    --sidebar-primary: 25 95% 53%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 250 15% 95%;
-    --sidebar-accent-foreground: 250 20% 10%;
-    --sidebar-border: 250 13% 91%;
-    --sidebar-ring: 250 70% 60%;
+    --sidebar-accent: 200 15% 95%;
+    --sidebar-accent-foreground: 200 20% 10%;
+    --sidebar-border: 200 13% 91%;
+    --sidebar-ring: 25 95% 53%;
   }
 
   .dark {
-    --background: 250 40% 6%;
-    --foreground: 250 30% 98%;
+    --background: 200 50% 6%;
+    --foreground: 200 30% 98%;
 
-    --card: 250 40% 8%;
-    --card-foreground: 250 30% 98%;
+    --card: 200 50% 8%;
+    --card-foreground: 200 30% 98%;
 
-    --popover: 250 40% 8%;
-    --popover-foreground: 250 30% 98%;
+    --popover: 200 50% 8%;
+    --popover-foreground: 200 30% 98%;
 
-    --primary: 250 70% 60%;
+    --primary: 25 95% 53%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 250 25% 15%;
-    --secondary-foreground: 250 30% 98%;
+    --secondary: 200 30% 15%;
+    --secondary-foreground: 200 30% 98%;
 
-    --muted: 250 25% 15%;
-    --muted-foreground: 250 15% 60%;
+    --muted: 200 30% 15%;
+    --muted-foreground: 200 15% 60%;
 
-    --accent: 175 80% 45%;
+    --accent: 185 75% 45%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 62% 30%;
-    --destructive-foreground: 250 30% 98%;
+    --destructive-foreground: 200 30% 98%;
 
-    --border: 250 25% 18%;
-    --input: 250 25% 18%;
-    --ring: 250 70% 60%;
+    --border: 200 30% 18%;
+    --input: 200 30% 18%;
+    --ring: 25 95% 53%;
 
-    --sidebar-background: 250 40% 8%;
-    --sidebar-foreground: 250 15% 95%;
-    --sidebar-primary: 250 70% 60%;
+    --sidebar-background: 200 50% 8%;
+    --sidebar-foreground: 200 15% 95%;
+    --sidebar-primary: 25 95% 53%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 250 25% 15%;
-    --sidebar-accent-foreground: 250 15% 95%;
-    --sidebar-border: 250 25% 18%;
-    --sidebar-ring: 250 70% 60%;
+    --sidebar-accent: 200 30% 15%;
+    --sidebar-accent-foreground: 200 15% 95%;
+    --sidebar-border: 200 30% 18%;
+    --sidebar-ring: 25 95% 53%;
   }
 }
 
