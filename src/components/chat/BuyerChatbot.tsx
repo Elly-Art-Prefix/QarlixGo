@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { MessageCircle, X, Send, Loader2, ShoppingCart, Package, Search, Bot, Check, Image, Camera } from 'lucide-react';
+import { MessageCircle, X, Send, Loader2, ShoppingCart, Package, Search, Bot, Check, Image, Camera, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -9,6 +9,7 @@ import { useCart } from '@/lib/cart/CartContext';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
+import { Alph4VoiceCall } from './Alph4VoiceCall';
 
 interface CartAction {
   action: 'add_to_cart';
@@ -117,6 +118,8 @@ const BuyerChatbot = () => {
   const { user } = useAuth();
   const { addItem } = useCart();
   const [isOpen, setIsOpen] = useState(false);
+  const [showMenu, setShowMenu] = useState(false);
+  const [isVoiceCallOpen, setIsVoiceCallOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -228,8 +231,8 @@ const BuyerChatbot = () => {
         id: 'welcome',
         role: 'assistant',
         content: language === 'sw' 
-          ? 'Habari! 👋 Mimi ni Cart4Univ AI Assistant. Ninaweza kukusaidia:\n\n🔍 Kutafuta bidhaa (mfano: "nipatie vitabu")\n📷 Tafuta kwa picha - pakia picha kupata bidhaa zinazofanana\n🛒 Kuongeza bidhaa kwenye kikapu\n📦 Kufuatilia maagizo yako\n\nUnahitaji msaada gani leo?'
-          : "Hello! 👋 I'm Cart4Univ AI Assistant. I can help you:\n\n🔍 Search products (e.g., \"looking for textbooks\")\n📷 Visual search - upload an image to find similar products\n🛒 Add items to your cart\n📦 Track your orders\n\nWhat can I help you with today?",
+          ? 'Habari! 👋 Mimi ni Alph4, msaidizi wako wa AI. Ninaweza kukusaidia:\n\n🔍 Kutafuta bidhaa (mfano: "nipatie vitabu")\n📷 Tafuta kwa picha - pakia picha kupata bidhaa zinazofanana\n🛒 Kuongeza bidhaa kwenye kikapu\n📦 Kufuatilia maagizo yako\n📞 Pigia simu kwa mazungumzo ya sauti\n\nUnahitaji msaada gani leo?'
+          : "Hello! 👋 I'm Alph4, your AI assistant. I can help you:\n\n🔍 Search products (e.g., \"looking for textbooks\")\n📷 Visual search - upload an image to find similar products\n🛒 Add items to your cart\n📦 Track your orders\n📞 Call for voice conversation\n\nWhat can I help you with today?",
         timestamp: new Date(),
       };
       setMessages([welcomeMessage]);
@@ -426,42 +429,94 @@ const BuyerChatbot = () => {
         onChange={handleImageUpload}
       />
 
-      {/* Chat Button with Pulse Animation */}
-      <button
-        onClick={() => setIsOpen(true)}
-        className={cn(
-          "fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center transition-all hover:scale-105 hover:shadow-xl",
-          isOpen && "hidden"
+      {/* Voice Call Modal */}
+      <Alph4VoiceCall 
+        isOpen={isVoiceCallOpen} 
+        onClose={() => setIsVoiceCallOpen(false)} 
+      />
+
+      {/* Floating Action Buttons */}
+      <div className={cn(
+        "fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3",
+        (isOpen || isVoiceCallOpen) && "hidden"
+      )}>
+        {/* Menu bubbles */}
+        {showMenu && (
+          <>
+            {/* Call button */}
+            <button
+              onClick={() => {
+                setShowMenu(false);
+                setIsVoiceCallOpen(true);
+              }}
+              className="w-12 h-12 rounded-full bg-green-500 text-white shadow-lg flex items-center justify-center transition-all hover:scale-110 hover:shadow-xl animate-in slide-in-from-bottom-3 duration-200"
+              style={{ animationDelay: '0.1s' }}
+              aria-label="Voice call"
+            >
+              <Phone className="w-5 h-5 animate-[shake_0.5s_ease-in-out_infinite]" />
+            </button>
+
+            {/* Chat button */}
+            <button
+              onClick={() => {
+                setShowMenu(false);
+                setIsOpen(true);
+              }}
+              className="w-12 h-12 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center transition-all hover:scale-110 hover:shadow-xl animate-in slide-in-from-bottom-3 duration-200"
+              aria-label="Open chat"
+            >
+              <MessageCircle className="w-5 h-5" />
+            </button>
+          </>
         )}
-        aria-label="Open chat"
-      >
-        <span className="absolute w-full h-full rounded-full bg-primary animate-ping opacity-30" />
-        <span className="absolute w-full h-full rounded-full bg-primary animate-pulse opacity-20" style={{ animationDelay: '0.5s' }} />
-        <MessageCircle className="w-6 h-6 relative z-10" />
-      </button>
+
+        {/* Main AI Button with Pulse Animation */}
+        <button
+          onClick={() => setShowMenu(!showMenu)}
+          className="w-14 h-14 rounded-full bg-gradient-to-br from-primary to-marketplace-teal text-primary-foreground shadow-lg flex items-center justify-center transition-all hover:scale-105 hover:shadow-xl"
+          aria-label="Alph4 AI"
+        >
+          <span className="absolute w-full h-full rounded-full bg-primary animate-ping opacity-30" />
+          <span className="absolute w-full h-full rounded-full bg-primary animate-pulse opacity-20" style={{ animationDelay: '0.5s' }} />
+          <span className="relative z-10 font-mono font-bold text-lg">α4</span>
+        </button>
+      </div>
 
       {/* Chat Window */}
       {isOpen && (
         <div className="fixed bottom-6 right-6 z-50 w-[380px] h-[600px] max-h-[80vh] bg-card rounded-2xl shadow-2xl border border-border flex flex-col overflow-hidden animate-in slide-in-from-bottom-5 duration-300">
           {/* Header */}
-          <div className="flex items-center justify-between px-4 py-3 bg-primary text-primary-foreground">
+          <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-primary to-marketplace-teal text-primary-foreground">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-primary-foreground/20 flex items-center justify-center">
-                <Bot className="w-5 h-5" />
+              <div className="w-10 h-10 rounded-full bg-primary-foreground/20 flex items-center justify-center backdrop-blur-sm">
+                <span className="font-mono font-bold text-lg">α4</span>
               </div>
               <div>
-                <h3 className="font-semibold">Cart4Univ Assistant</h3>
+                <h3 className="font-semibold font-mono">Alph4 <span className="font-sans text-xs opacity-80">Your Assistant..!</span></h3>
                 <p className="text-xs opacity-80">
-                  {language === 'sw' ? 'Mtandaoni sasa • Tafuta kwa picha' : 'Online • Visual search enabled'}
+                  {language === 'sw' ? 'Mtandaoni sasa • chat nami' : 'Online • chat with me'}
                 </p>
               </div>
             </div>
-            <button
-              onClick={() => setIsOpen(false)}
-              className="p-2 rounded-full hover:bg-primary-foreground/20 transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
+            <div className="flex items-center gap-2">
+              {/* Voice call button in header */}
+              <button
+                onClick={() => {
+                  setIsOpen(false);
+                  setIsVoiceCallOpen(true);
+                }}
+                className="p-2 rounded-full hover:bg-primary-foreground/20 transition-colors"
+                title={language === 'sw' ? 'Pigia simu' : 'Voice call'}
+              >
+                <Phone className="w-5 h-5" />
+              </button>
+              <button
+                onClick={() => setIsOpen(false)}
+                className="p-2 rounded-full hover:bg-primary-foreground/20 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
           </div>
 
           {/* Messages */}
