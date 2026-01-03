@@ -196,10 +196,15 @@ const Checkout = () => {
       }
     } catch (error) {
       console.error('ClickPesa error:', error);
+
+      const raw = error instanceof Error ? error.message : String(error);
+      const match = raw.match(/"error":"([^"]+)"/);
+      const extracted = match?.[1] || raw;
+
       toast.error(
-        language === 'sw' 
-          ? 'Imeshindwa kutuma ombi la malipo. Jaribu tena.' 
-          : 'Failed to send payment request. Please try again.'
+        language === 'sw'
+          ? (extracted ? `Imeshindwa: ${extracted}` : 'Imeshindwa kutuma ombi la malipo. Jaribu tena.')
+          : (extracted || 'Failed to send payment request. Please try again.')
       );
       return false;
     } finally {

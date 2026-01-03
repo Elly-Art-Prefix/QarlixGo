@@ -222,12 +222,30 @@ Deno.serve(async (req) => {
       }),
     });
 
-    const initiateData: ClickPesaPaymentResponse = await initiateResponse.json();
-    console.log('ClickPesa initiate response:', JSON.stringify(initiateData));
+    const initiateJson: unknown = await initiateResponse.json();
+    console.log('ClickPesa initiate response:', JSON.stringify(initiateJson));
+
+    const initiateData = initiateJson as Partial<ClickPesaPaymentResponse> & { message?: string };
 
     if (!initiateResponse.ok || initiateData.status === 'FAILED') {
-      const errorMsg = 'Payment initiation failed';
-      
+      const errorMsg =
+        initiateData.message ||
+        (typeof initiateData.status === 'string' ? `Payment ${initiateData.status}` : null) ||
+        'Payment initiation failed';
+
+      await supabase
+        .from('payment_transactions')
+        .update({ status: 'failed', error_message: errorMsg })
+        .eq('id', transaction.id);
+
+      throw new Error(errorMsg);
+    }
+    const clickpesaReference = initiateData.id;
+    const clickpesaStatus = initiateData.status;
+
+    if (!clickpesaReference || !clickpesaStatus) {
+      const errorMsg = initiateData.message || 'Payment initiation failed';
+
       await supabase
         .from('payment_transactions')
         .update({ status: 'failed', error_message: errorMsg })
@@ -239,9 +257,9 @@ Deno.serve(async (req) => {
     // Update transaction with ClickPesa reference
     await supabase
       .from('payment_transactions')
-      .update({ 
-        clickpesa_reference: initiateData.id,
-        status: 'processing'
+      .update({
+        clickpesa_reference: clickpesaReference,
+        status: 'processing',
       })
       .eq('id', transaction.id);
 
@@ -262,8 +280,8 @@ Deno.serve(async (req) => {
         message: 'Payment request sent. Please check your phone and enter your PIN to complete the payment.',
         transactionId: transaction.id,
         orderReference,
-        clickpesaReference: initiateData.id,
-        status: initiateData.status
+        clickpesaReference,
+        status: clickpesaStatus
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
